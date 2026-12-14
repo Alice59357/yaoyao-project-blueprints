@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>长内容蒸馏工作区与 Web 工作台 · 项目蓝图</title>
+<style>
+  /* Anthropic Brand Guidelines Palette */
+  :root {
+    --dark: #141413;
+    --light: #faf9f5;
+    --surface: #ffffff;
+    --subtle: #f2f0e8;
+    --light-gray: #e8e6dc;
+    --border: #dfdcd0;
+    --mid-gray: #b0aea5;
+    --muted: #6b6961;
+
+    --orange: #d97757;
+    --orange-soft: rgba(217, 119, 87, 0.11);
+    --blue: #6a9bcc;
+    --blue-soft: rgba(106, 155, 204, 0.12);
+    --green: #788c5d;
+    --green-soft: rgba(120, 140, 93, 0.12);
+
+    --font-heading: "Poppins", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", Arial, sans-serif;
+    --font-body: "Lora", "Songti SC", "STSong", Georgia, "PingFang SC", serif;
+    --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--light);
+    color: var(--dark);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 40px 32px 64px;
+  }
+
+  .back-hub {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    margin-bottom: 12px;
+    padding: 5px 11px;
+    border-radius: 8px;
+    background: var(--subtle);
+    border: 1px solid var(--light-gray);
+    transition: all 0.15s ease;
+  }
+  .back-hub:hover {
+    color: var(--dark);
+    border-color: var(--orange);
+    background: var(--surface);
+  }
+
+  header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--light-gray);
+  }
+  .title-block h1 {
+    font-family: var(--font-heading);
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.4px;
+    color: var(--dark);
+    line-height: 1.2;
+  }
+  .title-block p {
+    font-family: var(--font-body);
+    font-size: 15px;
+    color: var(--muted);
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+
+  .tabs {
+    display: inline-flex;
+    background: var(--subtle);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--light-gray);
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-ui);
+    font-size: 13.5px;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .tab:hover { color: var(--dark); }
+  .tab.active {
+    background: var(--surface);
+    color: var(--dark);
+    box-shadow: 0 1px 3px rgba(20, 20, 19, 0.08);
+  }
+  .tab .count {
+    font-size: 11.5px;
+    color: var(--mid-gray);
+    font-weight: 500;
+  }
+  .tab.active .count { color: var(--orange); }
+
+  .view-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 24px 0 20px;
+  }
+  .view-intro {
+    font-family: var(--font-body);
+    font-size: 14.5px;
+    color: var(--muted);
+  }
+  .view-intro strong { color: var(--dark); font-weight: 600; }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 7px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  .search-wrap {
+    position: relative;
+    width: 240px;
+  }
+  .search-wrap input {
+    width: 100%;
+    padding: 8px 12px 8px 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--dark);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-wrap input:focus { border-color: var(--orange); }
+  .search-wrap svg {
+    position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    width: 14px; height: 14px; color: var(--mid-gray); pointer-events: none;
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 1fr 330px;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 1024px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+
+  .canvas-card {
+    background: var(--subtle);
+    border: 1px solid var(--light-gray);
+    border-radius: 20px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .diagram-wrap {
+    position: relative;
+    width: 100%;
+  }
+  .diagram {
+    position: relative;
+    transform-origin: top left;
+  }
+
+  svg.wires {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .wire {
+    fill: none;
+    stroke: var(--mid-gray);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    transition: stroke 0.18s, stroke-width 0.18s, opacity 0.18s;
+  }
+  .wire-main { stroke: var(--orange); stroke-width: 2.2; }
+  .wire-branch { stroke: #c2bfb4; stroke-dasharray: 5 5; stroke-width: 1.6; }
+  .wire-blue { stroke: var(--blue); stroke-width: 1.8; }
+  .wire-green { stroke: var(--green); stroke-width: 1.8; }
+  .wire.dim { opacity: 0.2; }
+  .wire.active { stroke-width: 2.8; opacity: 1; }
+
+  .node {
+    position: absolute;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 15px;
+    cursor: pointer;
+    transition: border-color 0.16s, transform 0.16s, box-shadow 0.16s, opacity 0.18s;
+    user-select: none;
+  }
+  .node:hover {
+    border-color: var(--mid-gray);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(20, 20, 19, 0.06);
+  }
+  .node.selected {
+    border-color: var(--accent, var(--orange));
+    box-shadow: 0 0 0 3px var(--accent-soft, var(--orange-soft)), 0 8px 22px rgba(20, 20, 19, 0.07);
+    z-index: 5;
+  }
+  .node.dim { opacity: 0.3; }
+
+  .node-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .step-num {
+    font-family: var(--font-heading);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent, var(--orange));
+    background: var(--accent-soft, var(--orange-soft));
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .node-title {
+    font-family: var(--font-heading);
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--dark);
+    line-height: 1.3;
+  }
+  .node-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.45;
+  }
+
+  .node.compact {
+    padding: 10px 13px;
+    border-radius: 11px;
+    background: #fcfbf8;
+  }
+  .node.compact .node-title { font-size: 13px; font-weight: 600; }
+  .node.compact .node-sub { font-size: 11.5px; margin-top: 2px; }
+
+  .port {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--accent, var(--mid-gray));
+    pointer-events: none;
+  }
+  .port-l { left: -5px; top: 50%; transform: translateY(-50%); }
+  .port-r { right: -5px; top: 50%; transform: translateY(-50%); }
+  .port-t { top: -5px; left: 50%; transform: translateX(-50%); }
+  .port-b { bottom: -5px; left: 50%; transform: translateX(-50%); }
+
+  .col-heading {
+    position: absolute;
+    font-family: var(--font-heading);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.2px;
+  }
+
+  .detail-panel {
+    background: var(--surface);
+    border: 1px solid var(--light-gray);
+    border-radius: 20px;
+    padding: 24px;
+    position: sticky;
+    top: 24px;
+  }
+  .detail-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+  .detail-panel h2 {
+    font-family: var(--font-heading);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--dark);
+    line-height: 1.3;
+  }
+  .detail-id {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    margin-bottom: 16px;
+  }
+  .detail-desc {
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.7;
+    color: #363531;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--light-gray);
+  }
+  .detail-group {
+    margin-top: 16px;
+  }
+  .detail-group h3 {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .pill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pill {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    padding: 4px 9px;
+    border-radius: 7px;
+    background: var(--subtle);
+    border: 1px solid var(--light-gray);
+    color: var(--dark);
+  }
+  .rel-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    text-align: left;
+    padding: 8px 11px;
+    margin-bottom: 6px;
+    border-radius: 10px;
+    border: 1px solid var(--light-gray);
+    background: var(--light);
+    color: var(--dark);
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .rel-btn:hover { border-color: var(--orange); }
+  .rel-btn span { color: var(--muted); font-size: 11.5px; }
+
+  .detail-path {
+    margin-top: 16px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--subtle);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    word-break: break-all;
+  }
+
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  @media (max-width: 780px) {
+    .overview-grid { grid-template-columns: 1fr; }
+  }
+  .ov-group {
+    background: var(--surface);
+    border: 1px solid var(--light-gray);
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .ov-group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--light-gray);
+  }
+  .ov-group-title {
+    font-family: var(--font-heading);
+    font-size: 14.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ov-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .ov-chip {
+    padding: 6px 11px;
+    border-radius: 9px;
+    background: var(--light);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--dark);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .ov-chip:hover { border-color: var(--orange); background: var(--surface); }
+  .ov-chip.selected {
+    background: var(--orange-soft);
+    border-color: var(--orange);
+    color: var(--dark);
+    font-weight: 600;
+  }
+  .ov-chip.dim { opacity: 0.25; }
+
+  footer {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 820px) {
+    footer { grid-template-columns: 1fr; }
+  }
+  .foot-card {
+    background: var(--surface);
+    border: 1px solid var(--light-gray);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .foot-card h4 {
+    font-family: var(--font-heading);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--dark);
+  }
+  .foot-card p {
+    font-family: var(--font-body);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .foot-card code {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    background: var(--subtle);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--dark);
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <header>
+    <div class="title-block">
+      <a class="back-hub" href="../../index.html">← 返回项目总览</a>
+      <h1>长内容蒸馏工作区</h1>
+      <p>录音转文字与飞书长文蒸馏蓝图 — 3 条内容生产线（公众号 / 图文 / 抖音口播）与零依赖本地 Web 工作台</p>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-view="distill">三条蒸馏流水线 <span class="count">12</span></button>
+      <button class="tab" data-view="workbench">Web 工作台架构 <span class="count">9</span></button>
+      <button class="tab" data-view="all">全部总览 <span class="count">21</span></button>
+    </nav>
+  </header>
+
+  <div class="view-bar">
+    <div class="view-intro" id="view-intro"></div>
+    <div style="display:flex; align-items:center; gap:18px; flex-wrap:wrap;">
+      <div class="legend" id="legend"></div>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search" type="text" placeholder="搜索 Skill、API 或产物…" />
+      </div>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <div class="canvas-card" id="canvas-card"></div>
+    <aside class="detail-panel" id="detail-panel"></aside>
+  </div>
+
+  <footer>
+    <div class="foot-card">
+      <h4>任务产物归档规范</h4>
+      <p>原始素材入 <code>inputs/</code>，每次蒸馏新建 <code>outputs/YYYY-MM-DD-&lt;主题&gt;/</code>，集中落盘 <code>00-诊断与选题建议.md</code>、<code>公众号稿.md</code>、<code>公众号排版.html</code>、<code>朋友圈小红书文案.md</code>、<code>配图/</code> 与 <code>口播稿.md</code>。</p>
+    </div>
+    <div class="foot-card">
+      <h4>事实底线与交付边界</h4>
+      <p>只使用当次素材真实经历与数字，严禁编造精确数字或带入已下架报价；默认只交稿与输出本地文件，绝不自动发布到任何平台账号。</p>
+    </div>
+    <div class="foot-card">
+      <h4>双模式开工方式</h4>
+      <p>支持对话内直接丢素材/飞书链接，或运行 <code>./start-workbench.sh</code> 打开 <code>http://127.0.0.1:3847</code> 通过 <code>agy</code> CLI 流式调度与多轮续接。</p>
+    </div>
+  </footer>
+</div>
+
+<script>
+const NODES = {
+  // === 1. 三条内容蒸馏流水线 (12) ===
+  'input-transcript': {
+    title: '录音转文字 / 本地素材', group: '素材受理', accent: 'orange', badge: 'Step 1 · 文本',
+    short: '粘贴逐字稿或拖入 inputs/*.md',
+    desc: '支持在对话中直接粘贴会议/访谈录音转文字，或放入 inputs/ 目录（.md / .txt）；Web 工作台可自动扫描发现新文件并写入 inputs/_meta.json。',
+    scripts: ['inputs/_meta.json 自动发现'],
+    outputs: ['标准化原始素材条目'],
+    path: 'inputs/'
+  },
+  'input-feishu': {
+    title: '飞书文档 / 知识库链接', group: '素材受理', accent: 'blue', badge: 'Step 1 · 飞书',
+    short: 'lark-doc / lark-wiki 拉取正文',
+    desc: '当输入为飞书 /docx/ 或 /wiki/ 链接（含 doubao.com 对应路径）时，先调用飞书文档或知识库能力拉取完整正文再进入诊断，严禁凭链接猜测内容。',
+    scripts: ['lark-doc', 'lark-wiki'],
+    outputs: ['完整飞书正文上下文'],
+    path: 'AGENTS.md'
+  },
+  'step2-diagnose': {
+    title: 'AI 快速诊断与选题建议', group: '素材受理', accent: 'orange', badge: 'Step 2 · 路由',
+    short: '3~5 句提炼切口，先问目标形式',
+    desc: '消化素材后用 3~5 句话提炼高价值切口，并主动建议最适配形式（公众号 / 朋友圈小红书 / 短视频口播 / 一鱼多吃），等待用户确认后再进入对应 Skill 流水线。',
+    scripts: ['AGENTS.md 标准工作流 Step 2'],
+    outputs: ['00-诊断与选题建议.md'],
+    path: 'AGENTS.md'
+  },
+  'combo-fish': {
+    title: '一鱼多吃组合出稿', group: '素材受理', accent: 'blue', badge: '选项 D · 复用',
+    short: '1 篇公众号 + 多条口播 + 图文卡',
+    desc: '针对 19~49 分钟等高信息量长录音，在同一任务目录下并行或连续走通多条流水线，最大化复用一次深度思考或访谈素材。',
+    scripts: ['A + B + C 组合调度'],
+    outputs: ['多平台全套成品包'],
+    path: 'AGENTS.md'
+  },
+  'fact-boundary': {
+    title: '事实底线与不自动发布', group: '交付与底线', accent: 'blue', badge: '全局红线',
+    short: '零编造数字、不改原意、仅本地交稿',
+    desc: '只使用当次素材真实出现的经历、数字和判断，信息有缺口时显式标注待补；排版过程不擅自改字；所有流程默认仅输出本地文件，不自动发布。',
+    scripts: ['AGENTS.md 底线规则'],
+    outputs: ['真实可信本地成稿'],
+    path: 'AGENTS.md'
+  },
+  'skill-suibi': {
+    title: '瑶瑶随笔体写作', group: '四大核心 Skill', accent: 'orange', badge: '流程 A/B · 写作',
+    short: '短句分行、口语真切、先给方向',
+    desc: '读取 skills/yaoyao-suibi/SKILL.md 与 samples.md：用亲身经历带出观点、保留思考裂缝；公众号默认先给写作方向，朋友圈/小红书按平台节奏提炼。',
+    scripts: ['skills/yaoyao-suibi/SKILL.md', 'references/samples.md'],
+    outputs: ['公众号稿.md', '朋友圈小红书文案.md'],
+    path: 'skills/yaoyao-suibi/SKILL.md'
+  },
+  'skill-paiban': {
+    title: '微信公众号精排 HTML', group: '四大核心 Skill', accent: 'orange', badge: '流程 A · 排版',
+    short: '杂志感细体、3~6 金句块、纯内联样式',
+    desc: '严格按 style-guide.md 拼装单文件 UTF-8 内联 style HTML（无 class/<style>/JS、不用 h1-h6/blockquote/ul），拆短超 3 行段落、加序号与克制加粗，不改原文字。',
+    scripts: ['skills/公众号排版/SKILL.md', 'references/style-guide.md'],
+    outputs: ['公众号排版.html (浏览器全选直粘)'],
+    path: 'skills/公众号排版/SKILL.md'
+  },
+  'skill-social-card': {
+    title: '社交媒体配图卡片', group: '四大核心 Skill', accent: 'blue', badge: '流程 B · 视觉',
+    short: '3:4 小红书图集、实况拼图与封面',
+    desc: '基于 Guizang Swiss/杂志风格体系生成小红书 3:4 图集、Live Photo 实况拼图与公众号 21:9 + 1:1 封面，并经 validate-social-deck.mjs 校验，一律输出至本次任务配图目录。',
+    scripts: ['skills/guizang-social-card-skill/SKILL.md', 'validate-social-deck.mjs'],
+    outputs: ['outputs/<任务>/配图/*'],
+    path: 'skills/guizang-social-card-skill/SKILL.md'
+  },
+  'skill-koubo': {
+    title: '瑶瑶抖音口播体', group: '四大核心 Skill', accent: 'orange', badge: '流程 C · 口播',
+    short: '3 大自然流爆款母版、算真账晒底牌',
+    desc: '基于近一年真实自然流高赞高藏数据提炼：匹配「反差算账+认知判断」「一手实测拆解」「极短暴论切片」三大母版，首句直亮底牌并标注时长与视觉锚点。',
+    scripts: ['skills/yaoyao-koubo/SKILL.md', 'references/viral-patterns.md'],
+    outputs: ['口播稿.md (支持长录音拆多条)'],
+    path: 'skills/yaoyao-koubo/SKILL.md'
+  },
+  'out-wechat': {
+    title: '公众号成稿与精排 HTML', group: '交付与底线', accent: 'green', badge: '流程 A 产物',
+    short: '随笔全文 + 一键粘贴微信编辑器',
+    desc: '在 outputs/YYYY-MM-DD-<主题>/ 下同时落盘 Markdown 原稿与单文件精排 HTML，浏览器打开后 Cmd+A 复制即可保留全部细体与金句块样式贴入公众号后台。',
+    scripts: ['Cmd+A → 粘贴公众号编辑器'],
+    outputs: ['公众号稿.md', '公众号排版.html'],
+    path: 'outputs/'
+  },
+  'out-social': {
+    title: '朋友圈 / 小红书图文包', group: '交付与底线', accent: 'green', badge: '流程 B 产物',
+    short: '短平快文案 + 3:4 社交卡片图集',
+    desc: '输出带强标题钩子与话题标签的文案 Markdown，配套独立归档在任务目录 配图/ 下的 3:4 卡片图集，不污染 skill 源码目录。',
+    scripts: ['文案 + 配图独立归档'],
+    outputs: ['朋友圈小红书文案.md', '配图/'],
+    path: 'outputs/'
+  },
+  'out-koubo': {
+    title: '短视频口播稿与切片', group: '交付与底线', accent: 'green', badge: '流程 C 产物',
+    short: '镜头前直接能念的 15~90s 口播',
+    desc: '保留带体温的私人切片、真数字账本与公允锐评，长录音可拆为 1 条主口播与多条单点切片，并附建议时长与实机/镜头锚点提示。',
+    scripts: ['15~90s 口播成稿'],
+    outputs: ['口播稿.md'],
+    path: 'outputs/'
+  },
+
+  // === 2. 本地 Web 工作台与 agy CLI 架构 (9) ===
+  'wb-materials-ui': {
+    title: '素材库管理面板', group: 'Web 工作台前端', accent: 'orange', badge: '前端 · 左侧栏',
+    short: '粘贴、拖入文件、贴飞书链接与筛选',
+    desc: 'workbench/index.html 左侧素材库：支持直接粘贴录音转文字、拖入 .md/.txt 或提交飞书文档链接，内置关键词搜索、状态筛选与生产进度追踪。',
+    scripts: ['GET/POST /api/materials', '/api/materials/:id'],
+    outputs: ['统一素材队列'],
+    path: 'workbench/index.html'
+  },
+  'wb-stream-ui': {
+    title: '实时流式生产与续接', group: 'Web 工作台前端', accent: 'orange', badge: '前端 · SSE 流',
+    short: '一键诊断或一鱼多吃，支持多轮续接',
+    desc: '通过 SSE 实时流式展示 agy CLI 输出，支持先跑「AI 诊断与推荐」或勾选多条流水线，并在同一会话内直接续接选方向、改段落或触发排版，支持随时中止。',
+    scripts: ['POST /api/runs', 'GET /api/runs/:id/stream', 'POST /api/runs/:id/stop'],
+    outputs: ['实时交互式生产会话'],
+    path: 'workbench/index.html'
+  },
+  'wb-gallery-ui': {
+    title: '产物画廊与一键预览', group: 'Web 工作台前端', accent: 'green', badge: '前端 · 交付区',
+    short: '预览精排 HTML、Markdown 与配图',
+    desc: '直接浏览 outputs/ 下按日期归档的所有任务目录，内嵌渲染 Markdown 与社交媒体配图卡片，并支持新窗口打开公众号精排 HTML 一键全选复制。',
+    scripts: ['GET /api/outputs', 'GET /api/outputs/file'],
+    outputs: ['可视化成品验收与复制'],
+    path: 'workbench/index.html'
+  },
+  'wb-launcher': {
+    title: '一键启动脚本', group: 'Web 工作台后端', accent: 'blue', badge: '本地入口',
+    short: './start-workbench.sh 启动 :3847',
+    desc: '零配置启动本地自媒体生产工作台，默认监听 http://127.0.0.1:3847（支持 PORT 环境变量覆盖），无需安装任何 npm 第三方依赖。',
+    scripts: ['./start-workbench.sh'],
+    outputs: ['本地 Web 服务进程'],
+    path: 'start-workbench.sh'
+  },
+  'wb-api-server': {
+    title: '零依赖 Node HTTP + SSE', group: 'Web 工作台后端', accent: 'orange', badge: '后端核心',
+    short: 'workbench/server.mjs 路由与进程管理',
+    desc: '纯 Node.js 原生模块实现 REST API、Server-Sent Events 流式推送、detectAgy() 环境探针、listSkills() 自动解析以及子进程生命周期与中止控制。',
+    scripts: ['node workbench/server.mjs', 'GET /api/status'],
+    outputs: ['HTTP + SSE 调度中枢'],
+    path: 'workbench/server.mjs'
+  },
+  'wb-runs-store': {
+    title: '会话与元数据持久化', group: 'Web 工作台后端', accent: 'blue', badge: '本地 JSON',
+    short: '.runs.json + inputs/_meta.json',
+    desc: '无需外部数据库：使用本地 JSON 持久化所有素材元数据、历史运行记录与 agy 会话 ID，刷新浏览器后仍可回看日志并继续多轮对话。',
+    scripts: ['workbench/.runs.json', 'inputs/_meta.json'],
+    outputs: ['持久化任务与素材台账'],
+    path: 'workbench/server.mjs'
+  },
+  'wb-agy-cli': {
+    title: 'Antigravity CLI (agy) 调度', group: '本地执行与存储', accent: 'green', badge: 'AI 引擎',
+    short: 'child_process.spawn 直调本地 agy',
+    desc: '后端通过 spawn 直接拉起本机 agy CLI 执行诊断、写作、排版与出图指令，将 stdout/stderr 实时转码推送给浏览器 SSE 流。',
+    scripts: ['agy --version', 'spawn("agy", ...)'],
+    outputs: ['端到端 AI 蒸馏执行'],
+    path: 'workbench/server.mjs'
+  },
+  'wb-disk-io': {
+    title: 'inputs/ 与 outputs/ 归档', group: '本地执行与存储', accent: 'green', badge: '文件系统',
+    short: '纯文本与静态文件双目录落盘',
+    desc: '所有原始素材落盘 inputs/，每次任务产物独立归档至 outputs/YYYY-MM-DD-<主题>/，天然支持 Git / 网盘备份与任意编辑器二次修改。',
+    scripts: ['inputs/', 'outputs/'],
+    outputs: ['结构化本地内容资产库'],
+    path: 'outputs/'
+  },
+  'wb-skills-link': {
+    title: '工作区 Skill 自动发现', group: '本地执行与存储', accent: 'blue', badge: '软链映射',
+    short: '.agents/skills -> ../skills',
+    desc: '通过软链接将 skills/ 目录映射至 .agents/skills，确保无论是终端 agy CLI 还是 IDE 对话模式，都能零配置自动发现全部 4 个核心 Skill。',
+    scripts: ['.agents/skills -> ../skills'],
+    outputs: ['双模式共享同一套 Skill'],
+    path: 'skills/'
+  }
+};
+
+const ACCENT_HEX = {
+  orange: { main: '#d97757', soft: 'rgba(217, 119, 87, 0.12)' },
+  blue:   { main: '#6a9bcc', soft: 'rgba(106, 155, 204, 0.14)' },
+  green:  { main: '#788c5d', soft: 'rgba(120, 140, 93, 0.14)' },
+};
+
+const VIEWS = {
+  distill: {
+    intro: '<strong>三条内容蒸馏流水线</strong> — 左侧受理录音或飞书链接，经 AI 快速诊断后分流至公众号、朋友圈/小红书图文与抖音口播三条 Skill 生产线。',
+    legend: [
+      { color: '#d97757', label: '核心输入、诊断与写作 Skill' },
+      { color: '#6a9bcc', label: '飞书接入、配图 Skill 与底线' },
+      { color: '#788c5d', label: '三类平台成品交付' },
+    ],
+    width: 976, height: 540,
+    headings: [
+      { text: '1 · 素材受理与底线', x: 16, y: 4 },
+      { text: '2 · 诊断与路由', x: 242, y: 4 },
+      { text: '3 · 四大蒸馏 Skill', x: 480, y: 4 },
+      { text: '4 · 本地产物交付', x: 740, y: 4 },
+    ],
+    nodes: [
+      { id: 'input-transcript', x: 16,  y: 68,  w: 178, ports: ['r'] },
+      { id: 'input-feishu',     x: 16,  y: 224, w: 178, ports: ['r'] },
+      { id: 'fact-boundary',    x: 16,  y: 388, w: 178, compact: true, ports: ['r'] },
+
+      { id: 'step2-diagnose',   x: 242, y: 146, w: 186, ports: ['l', 'r', 'b'] },
+      { id: 'combo-fish',       x: 242, y: 346, w: 186, compact: true, ports: ['t', 'r'] },
+
+      { id: 'skill-suibi',       x: 480, y: 36,  w: 202, compact: true, ports: ['l', 'r', 'b'] },
+      { id: 'skill-paiban',      x: 480, y: 162, w: 202, compact: true, ports: ['t', 'r'] },
+      { id: 'skill-social-card', x: 480, y: 288, w: 202, compact: true, ports: ['l', 'r'] },
+      { id: 'skill-koubo',       x: 480, y: 414, w: 202, compact: true, ports: ['l', 'r'] },
+
+      { id: 'out-wechat',       x: 744, y: 88,  w: 212, ports: ['l'] },
+      { id: 'out-social',       x: 744, y: 234, w: 212, ports: ['l'] },
+      { id: 'out-koubo',        x: 744, y: 380, w: 212, ports: ['l'] },
+    ],
+    edges: [
+      { from: 'input-transcript', to: 'step2-diagnose',    type: 'main' },
+      { from: 'input-feishu',     to: 'step2-diagnose',    type: 'blue' },
+      { from: 'fact-boundary',    to: 'combo-fish',        type: 'branch' },
+      { from: 'step2-diagnose',   to: 'combo-fish',        type: 'branch', fp: 'b', tp: 't' },
+
+      { from: 'step2-diagnose',   to: 'skill-suibi',       type: 'main' },
+      { from: 'step2-diagnose',   to: 'skill-koubo',       type: 'main' },
+      { from: 'combo-fish',       to: 'skill-social-card', type: 'blue' },
+      { from: 'combo-fish',       to: 'skill-koubo',       type: 'branch' },
+
+      { from: 'skill-suibi',       to: 'skill-paiban',      type: 'main', fp: 'b', tp: 't' },
+      { from: 'skill-suibi',       to: 'out-wechat',        type: 'green' },
+      { from: 'skill-paiban',      to: 'out-wechat',        type: 'green' },
+      { from: 'skill-suibi',       to: 'out-social',        type: 'branch' },
+      { from: 'skill-social-card', to: 'out-social',        type: 'green' },
+      { from: 'skill-koubo',       to: 'out-koubo',         type: 'green' },
+    ]
+  },
+
+  workbench: {
+    intro: '<strong>本地 Web 工作台架构 (:3847)</strong> — 左侧单页交互前端，中间零依赖 Node.js HTTP+SSE 后端，右侧直调本地 agy CLI 与磁盘归档。',
+    legend: [
+      { color: '#d97757', label: '前端交互与后端核心中枢' },
+      { color: '#6a9bcc', label: '启动器、状态存储与 Skill 映射' },
+      { color: '#788c5d', label: 'agy CLI 执行、磁盘归档与画廊' },
+    ],
+    width: 836, height: 492,
+    headings: [
+      { text: '1 · 浏览器前端 (workbench/index.html)', x: 16, y: 4 },
+      { text: '2 · 零依赖 Node 后端 (:3847)', x: 290, y: 4 },
+      { text: '3 · 本地执行与磁盘存储', x: 584, y: 4 },
+    ],
+    nodes: [
+      { id: 'wb-materials-ui', x: 16,  y: 46,  w: 216, ports: ['r'] },
+      { id: 'wb-stream-ui',    x: 16,  y: 178, w: 216, ports: ['r'] },
+      { id: 'wb-gallery-ui',   x: 16,  y: 310, w: 216, ports: ['r'] },
+
+      { id: 'wb-launcher',     x: 290, y: 46,  w: 230, compact: true, ports: ['b'] },
+      { id: 'wb-api-server',   x: 290, y: 178, w: 230, ports: ['l', 'r', 't', 'b'] },
+      { id: 'wb-runs-store',   x: 290, y: 318, w: 230, compact: true, ports: ['t', 'r'] },
+
+      { id: 'wb-agy-cli',      x: 584, y: 96,  w: 232, ports: ['l', 'b'] },
+      { id: 'wb-disk-io',      x: 584, y: 236, w: 232, ports: ['l', 't'] },
+      { id: 'wb-skills-link',  x: 584, y: 372, w: 232, compact: true, ports: ['l'] },
+    ],
+    edges: [
+      { from: 'wb-launcher',     to: 'wb-api-server',  type: 'blue',   fp: 'b', tp: 't' },
+      { from: 'wb-materials-ui', to: 'wb-api-server',  type: 'main' },
+      { from: 'wb-stream-ui',    to: 'wb-api-server',  type: 'main' },
+      { from: 'wb-gallery-ui',   to: 'wb-api-server',  type: 'green' },
+      { from: 'wb-api-server',   to: 'wb-runs-store',  type: 'blue',   fp: 'b', tp: 't' },
+
+      { from: 'wb-api-server',   to: 'wb-agy-cli',     type: 'main' },
+      { from: 'wb-api-server',   to: 'wb-disk-io',     type: 'green' },
+      { from: 'wb-agy-cli',      to: 'wb-disk-io',     type: 'green',  fp: 'b', tp: 't' },
+      { from: 'wb-runs-store',   to: 'wb-disk-io',     type: 'branch' },
+      { from: 'wb-api-server',   to: 'wb-skills-link', type: 'blue' },
+    ]
+  }
+};
+
+const OVERVIEW_GROUPS = [
+  {
+    title: '素材受理与 AI 诊断 (5)', color: '#d97757',
+    ids: ['input-transcript', 'input-feishu', 'step2-diagnose', 'combo-fish', 'fact-boundary']
+  },
+  {
+    title: '四大蒸馏 Skill (4)', color: '#6a9bcc',
+    ids: ['skill-suibi', 'skill-paiban', 'skill-social-card', 'skill-koubo']
+  },
+  {
+    title: '三类平台本地产物 (3)', color: '#788c5d',
+    ids: ['out-wechat', 'out-social', 'out-koubo']
+  },
+  {
+    title: '本地 Web 工作台架构 (9)', color: '#d97757',
+    ids: ['wb-materials-ui', 'wb-stream-ui', 'wb-gallery-ui', 'wb-launcher', 'wb-api-server', 'wb-runs-store', 'wb-agy-cli', 'wb-disk-io', 'wb-skills-link']
+  }
+];
+
+let state = {
+  view: 'distill',
+  selected: 'input-transcript',
+  query: ''
+};
+
+const canvasCard = document.getElementById('canvas-card');
+const detailPanel = document.getElementById('detail-panel');
+const viewIntro = document.getElementById('view-intro');
+const legendEl = document.getElementById('legend');
+
+function render() {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === state.view));
+
+  if (state.view === 'all') {
+    viewIntro.innerHTML = '<strong>全项目 21 个核心节点总览</strong> — 覆盖素材受理、4 大内容蒸馏 Skill、本地归档产物与零依赖 Web 工作台，点击任意胶囊查看详情。';
+    legendEl.innerHTML = '';
+    renderOverview();
+  } else {
+    const cfg = VIEWS[state.view];
+    viewIntro.innerHTML = cfg.intro;
+    legendEl.innerHTML = cfg.legend.map(l => `<span class="legend-item"><span class="dot" style="background:${l.color}"></span>${l.label}</span>`).join('');
+    if (!cfg.nodes.some(n => n.id === state.selected)) {
+      state.selected = cfg.nodes[0].id;
+    }
+    renderDiagram(cfg);
+  }
+  renderDetail(state.selected);
+}
+
+function matchesQuery(id) {
+  const q = state.query.trim().toLowerCase();
+  if (!q) return true;
+  const s = NODES[id];
+  return `${id} ${s.title} ${s.short} ${s.desc} ${(s.scripts||[]).join(' ')} ${(s.outputs||[]).join(' ')}`.toLowerCase().includes(q);
+}
+
+function renderDiagram(cfg) {
+  canvasCard.innerHTML = '';
+  const wrap = document.createElement('div');
+  wrap.className = 'diagram-wrap';
+
+  const diagram = document.createElement('div');
+  diagram.className = 'diagram';
+  diagram.style.width = cfg.width + 'px';
+  diagram.style.height = cfg.height + 'px';
+
+  (cfg.headings || []).forEach(h => {
+    const el = document.createElement('div');
+    el.className = 'col-heading';
+    el.style.left = h.x + 'px';
+    el.style.top = h.y + 'px';
+    el.textContent = h.text;
+    diagram.appendChild(el);
+  });
+
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'wires');
+  diagram.appendChild(svg);
+
+  const nodeEls = {};
+  cfg.nodes.forEach(n => {
+    const s = NODES[n.id];
+    const acc = ACCENT_HEX[s.accent] || ACCENT_HEX.orange;
+    const el = document.createElement('div');
+    el.className = `node ${n.compact ? 'compact' : ''} ${state.selected === n.id ? 'selected' : ''}`;
+    if (!matchesQuery(n.id)) el.classList.add('dim');
+    el.style.left = n.x + 'px';
+    el.style.top = n.y + 'px';
+    el.style.width = n.w + 'px';
+    el.style.setProperty('--accent', acc.main);
+    el.style.setProperty('--accent-soft', acc.soft);
+
+    const portsHtml = (n.ports || []).map(p => `<span class="port port-${p}"></span>`).join('');
+    el.innerHTML = `
+      ${portsHtml}
+      <div class="node-top">
+        <span class="step-num">${s.badge}</span>
+      </div>
+      <div class="node-title">${s.title}</div>
+      <div class="node-sub">${s.short}</div>
+    `;
+    el.addEventListener('click', () => {
+      state.selected = n.id;
+      render();
+    });
+    diagram.appendChild(el);
+    nodeEls[n.id] = { cfg: n, el };
+  });
+
+  wrap.appendChild(diagram);
+  canvasCard.appendChild(wrap);
+
+  const availW = canvasCard.clientWidth - 48;
+  const scale = Math.min(1, availW / cfg.width);
+  diagram.style.transform = `scale(${scale})`;
+  wrap.style.height = Math.ceil(cfg.height * scale) + 'px';
+
+  requestAnimationFrame(() => {
+    const ns = 'http://www.w3.org/2000/svg';
+    cfg.edges.forEach(e => {
+      const a = nodeEls[e.from], b = nodeEls[e.to];
+      if (!a || !b) return;
+      const p1 = getAnchor(a, e.fp || 'r');
+      const p2 = getAnchor(b, e.tp || 'l');
+      const path = document.createElementNS(ns, 'path');
+
+      let d;
+      const fp = e.fp || 'r', tp = e.tp || 'l';
+      if ((fp === 'r' && tp === 'l') || (fp === 'l' && tp === 'r')) {
+        const dx = Math.abs(p2.x - p1.x) * 0.48;
+        const dir1 = fp === 'r' ? 1 : -1;
+        const dir2 = tp === 'l' ? -1 : 1;
+        d = `M ${p1.x} ${p1.y} C ${p1.x + dx * dir1} ${p1.y}, ${p2.x + dx * dir2} ${p2.y}, ${p2.x} ${p2.y}`;
+      } else if ((fp === 'b' && tp === 't') || (fp === 't' && tp === 'b')) {
+        const dy = Math.abs(p2.y - p1.y) * 0.48;
+        const dir1 = fp === 'b' ? 1 : -1;
+        const dir2 = tp === 't' ? -1 : 1;
+        d = `M ${p1.x} ${p1.y} C ${p1.x} ${p1.y + dy * dir1}, ${p2.x} ${p2.y + dy * dir2}, ${p2.x} ${p2.y}`;
+      } else {
+        const cx = fp === 'r' || fp === 'l' ? p2.x : p1.x;
+        const cy = fp === 'r' || fp === 'l' ? p1.y : p2.y;
+        d = `M ${p1.x} ${p1.y} Q ${cx} ${cy}, ${p2.x} ${p2.y}`;
+      }
+
+      const isRel = state.selected === e.from || state.selected === e.to;
+      path.setAttribute('d', d);
+      path.setAttribute('class', `wire wire-${e.type} ${isRel ? 'active' : ''}`);
+      svg.appendChild(path);
+    });
+  });
+}
+
+function getAnchor(item, side) {
+  const x = item.cfg.x, y = item.cfg.y;
+  const w = item.el.offsetWidth, h = item.el.offsetHeight;
+  if (side === 'l') return { x, y: y + h / 2 };
+  if (side === 'r') return { x: x + w, y: y + h / 2 };
+  if (side === 't') return { x: x + w / 2, y };
+  if (side === 'b') return { x: x + w / 2, y: y + h };
+  return { x: x + w / 2, y: y + h / 2 };
+}
+
+function renderOverview() {
+  canvasCard.innerHTML = '';
+  const grid = document.createElement('div');
+  grid.className = 'overview-grid';
+
+  OVERVIEW_GROUPS.forEach(g => {
+    const box = document.createElement('div');
+    box.className = 'ov-group';
+    box.innerHTML = `
+      <div class="ov-group-head">
+        <div class="ov-group-title"><span class="dot" style="background:${g.color}"></span>${g.title}</div>
+      </div>
+      <div class="ov-items"></div>
+    `;
+    const items = box.querySelector('.ov-items');
+    g.ids.forEach(id => {
+      const s = NODES[id];
+      const chip = document.createElement('button');
+      chip.className = `ov-chip ${state.selected === id ? 'selected' : ''} ${matchesQuery(id) ? '' : 'dim'}`;
+      chip.textContent = s.title;
+      chip.title = id;
+      chip.addEventListener('click', () => {
+        state.selected = id;
+        render();
+      });
+      items.appendChild(chip);
+    });
+    grid.appendChild(box);
+  });
+  canvasCard.appendChild(grid);
+}
+
+function renderDetail(id) {
+  const s = NODES[id];
+  if (!s) return;
+  const acc = ACCENT_HEX[s.accent] || ACCENT_HEX.orange;
+
+  let prevs = [], nexts = [];
+  if (state.view !== 'all') {
+    const edges = VIEWS[state.view].edges || [];
+    prevs = [...new Set(edges.filter(e => e.to === id).map(e => e.from))];
+    nexts = [...new Set(edges.filter(e => e.from === id).map(e => e.to))];
+  }
+
+  detailPanel.innerHTML = `
+    <div class="detail-kicker" style="background:${acc.soft}; color:${acc.main};">${s.group} · ${s.badge}</div>
+    <h2>${s.title}</h2>
+    <div class="detail-id">${id}</div>
+    <p class="detail-desc">${s.desc}</p>
+
+    <div class="detail-group">
+      <h3>核心入口与能力</h3>
+      <div class="pill-list">${(s.scripts || []).map(x => `<span class="pill">${x}</span>`).join('')}</div>
+    </div>
+
+    <div class="detail-group">
+      <h3>主要产出</h3>
+      <div class="pill-list">${(s.outputs || []).map(x => `<span class="pill">${x}</span>`).join('')}</div>
+    </div>
+
+    ${prevs.length ? `
+      <div class="detail-group">
+        <h3>上游来自</h3>
+        ${prevs.map(pid => `<button class="rel-btn" onclick="selectNode('${pid}')"><strong>← ${NODES[pid].title}</strong><span>${pid}</span></button>`).join('')}
+      </div>
+    ` : ''}
+
+    ${nexts.length ? `
+      <div class="detail-group">
+        <h3>下游流向</h3>
+        ${nexts.map(nid => `<button class="rel-btn" onclick="selectNode('${nid}')"><strong>→ ${NODES[nid].title}</strong><span>${nid}</span></button>`).join('')}
+      </div>
+    ` : ''}
+
+    <div class="detail-path">${s.path}</div>
+  `;
+}
+
+function selectNode(id) {
+  state.selected = id;
+  render();
+}
+
+document.getElementById('tabs').addEventListener('click', e => {
+  const btn = e.target.closest('.tab');
+  if (!btn) return;
+  state.view = btn.dataset.view;
+  render();
+});
+
+document.getElementById('search').addEventListener('input', e => {
+  state.query = e.target.value;
+  render();
+});
+
+window.addEventListener('resize', () => {
+  if (state.view !== 'all') render();
+});
+
+render();
+</script>
+</body>
+</html>

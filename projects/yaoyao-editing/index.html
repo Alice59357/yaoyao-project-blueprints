@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>IP 剪辑工作室 — 瑶瑶 · 项目蓝图</title>
+<style>
+  /* Anthropic Brand Guidelines Palette */
+  :root {
+    --dark: #141413;
+    --light: #faf9f5;
+    --surface: #ffffff;
+    --subtle: #f2f0e8;
+    --light-gray: #e8e6dc;
+    --border: #dfdcd0;
+    --mid-gray: #b0aea5;
+    --muted: #6b6961;
+
+    --orange: #d97757;
+    --orange-soft: rgba(217, 119, 87, 0.11);
+    --blue: #6a9bcc;
+    --blue-soft: rgba(106, 155, 204, 0.12);
+    --green: #788c5d;
+    --green-soft: rgba(120, 140, 93, 0.12);
+
+    --font-heading: "Poppins", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", Arial, sans-serif;
+    --font-body: "Lora", "Songti SC", "STSong", Georgia, "PingFang SC", serif;
+    --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--light);
+    color: var(--dark);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 40px 32px 64px;
+  }
+
+  .back-hub {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    margin-bottom: 12px;
+    padding: 4px 10px 4px 0;
+    transition: color 0.15s ease;
+  }
+  .back-hub:hover { color: var(--orange); }
+
+  header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--light-gray);
+  }
+  .title-block h1 {
+    font-family: var(--font-heading);
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.4px;
+    color: var(--dark);
+    line-height: 1.2;
+  }
+  .title-block p {
+    font-family: var(--font-body);
+    font-size: 15px;
+    color: var(--muted);
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+
+  .tabs {
+    display: inline-flex;
+    background: var(--subtle);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--light-gray);
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-ui);
+    font-size: 13.5px;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .tab:hover { color: var(--dark); }
+  .tab.active {
+    background: var(--surface);
+    color: var(--dark);
+    box-shadow: 0 1px 3px rgba(20, 20, 19, 0.08);
+  }
+  .tab .count {
+    font-size: 11.5px;
+    color: var(--mid-gray);
+    font-weight: 500;
+  }
+  .tab.active .count { color: var(--orange); }
+
+  .view-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 24px 0 20px;
+  }
+  .view-intro {
+    font-family: var(--font-body);
+    font-size: 14.5px;
+    color: var(--muted);
+  }
+  .view-intro strong { color: var(--dark); font-weight: 600; }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 7px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  .search-wrap {
+    position: relative;
+    width: 240px;
+  }
+  .search-wrap input {
+    width: 100%;
+    padding: 8px 12px 8px 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--dark);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-wrap input:focus { border-color: var(--orange); }
+  .search-wrap svg {
+    position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    width: 14px; height: 14px; color: var(--mid-gray); pointer-events: none;
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 1fr 330px;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 1024px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+
+  .canvas-card {
+    background: var(--subtle);
+    border: 1px solid var(--light-gray);
+    border-radius: 20px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .diagram-wrap {
+    position: relative;
+    width: 100%;
+  }
+  .diagram {
+    position: relative;
+    transform-origin: top left;
+  }
+
+  svg.wires {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .wire {
+    fill: none;
+    stroke: var(--mid-gray);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    transition: stroke 0.18s, stroke-width 0.18s, opacity 0.18s;
+  }
+  .wire-main { stroke: var(--orange); stroke-width: 2.2; }
+  .wire-branch { stroke: #c2bfb4; stroke-dasharray: 5 5; stroke-width: 1.6; }
+  .wire-blue { stroke: var(--blue); stroke-width: 1.8; }
+  .wire-green { stroke: var(--green); stroke-width: 1.8; }
+  .wire.dim { opacity: 0.2; }
+  .wire.active { stroke-width: 2.8; opacity: 1; }
+
+  .node {
+    position: absolute;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 15px;
+    cursor: pointer;
+    transition: border-color 0.16s, transform 0.16s, box-shadow 0.16s, opacity 0.18s;
+    user-select: none;
+  }
+  .node:hover {
+    border-color: var(--mid-gray);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(20, 20, 19, 0.06);
+  }
+  .node.selected {
+    border-color: var(--accent, var(--orange));
+    box-shadow: 0 0 0 3px var(--accent-soft, var(--orange-soft)), 0 8px 22px rgba(20, 20, 19, 0.07);
+    z-index: 5;
+  }
+  .node.dim { opacity: 0.3; }
+
+  .node-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .step-num {
+    font-family: var(--font-heading);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent, var(--orange));
+    background: var(--accent-soft, var(--orange-soft));
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .node-title {
+    font-family: var(--font-heading);
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--dark);
+    line-height: 1.3;
+  }
+  .node-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.45;
+  }
+
+  .node.compact {
+    padding: 10px 13px;
+    border-radius: 11px;
+    background: #fcfbf8;
+  }
+  .node.compact .node-title { font-size: 13px; font-weight: 600; }
+  .node.compact .node-sub { font-size: 11.5px; margin-top: 2px; }
+
+  .port {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--accent, var(--mid-gray));
+    pointer-events: none;
+  }
+  .port-l { left: -5px; top: 50%; transform: translateY(-50%); }
+  .port-r { right: -5px; top: 50%; transform: translateY(-50%); }
+  .port-t { top: -5px; left: 50%; transform: translateX(-50%); }
+  .port-b { bottom: -5px; left: 50%; transform: translateX(-50%); }
+
+  .col-heading {
+    position: absolute;
+    font-family: var(--font-heading);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.2px;
+  }
+
+  .detail-panel {
+    background: var(--surface);
+    border: 1px solid var(--light-gray);
+    border-radius: 20px;
+    padding: 24px;
+    position: sticky;
+    top: 24px;
+  }
+  .detail-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+  .detail-panel h2 {
+    font-family: var(--font-heading);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--dark);
+    line-height: 1.3;
+  }
+  .detail-id {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    margin-bottom: 16px;
+  }
+  .detail-desc {
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.7;
+    color: #363531;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--light-gray);
+  }
+  .detail-group {
+    margin-top: 16px;
+  }
+  .detail-group h3 {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .pill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pill {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    padding: 4px 9px;
+    border-radius: 7px;
+    background: var(--subtle);
+    border: 1px solid var(--light-gray);
+    color: var(--dark);
+  }
+  .rel-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    text-align: left;
+    padding: 8px 11px;
+    margin-bottom: 6px;
+    border-radius: 10px;
+    border: 1px solid var(--light-gray);
+    background: var(--light);
+    color: var(--dark);
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .rel-btn:hover { border-color: var(--orange); }
+  .rel-btn span { color: var(--muted); font-size: 11.5px; }
+
+  .detail-path {
+    margin-top: 16px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--subtle);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    word-break: break-all;
+  }
+
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  @media (max-width: 780px) {
+    .overview-grid { grid-template-columns: 1fr; }
+  }
+  .ov-group {
+    background: var(--surface);
+    border: 1px solid var(--light-gray);
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .ov-group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--light-gray);
+  }
+  .ov-group-title {
+    font-family: var(--font-heading);
+    font-size: 14.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ov-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .ov-chip {
+    padding: 6px 11px;
+    border-radius: 9px;
+    background: var(--light);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--dark);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .ov-chip:hover { border-color: var(--orange); background: var(--surface); }
+  .ov-chip.selected {
+    background: var(--orange-soft);
+    border-color: var(--orange);
+    color: var(--dark);
+    font-weight: 600;
+  }
+  .ov-chip.dim { opacity: 0.25; }
+
+  footer {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 820px) {
+    footer { grid-template-columns: 1fr; }
+  }
+  .foot-card {
+    background: var(--surface);
+    border: 1px solid var(--light-gray);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .foot-card h4 {
+    font-family: var(--font-heading);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--dark);
+  }
+  .foot-card p {
+    font-family: var(--font-body);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .foot-card code {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    background: var(--subtle);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--dark);
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <header>
+    <div class="title-block">
+      <a class="back-hub" href="../../index.html">← 返回项目总览</a>
+      <h1>IP 剪辑工作室 — 瑶瑶</h1>
+      <p>4 棒子 Agent 接力制片、21 个实装 Skill 与 4 套硬门禁蓝图（已沉淀 34 个项目 / 59 份成片与封面）</p>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-view="relay">4 棒接力主线 <span class="count">17</span></button>
+      <button class="tab" data-view="publishing">分发与动效引擎 <span class="count">10</span></button>
+      <button class="tab" data-view="gates">硬门禁与契约 <span class="count">9</span></button>
+      <button class="tab" data-view="all">全部总览 <span class="count">25</span></button>
+    </nav>
+  </header>
+
+  <div class="view-bar">
+    <div class="view-intro" id="view-intro"></div>
+    <div style="display:flex; align-items:center; gap:18px; flex-wrap:wrap;">
+      <div class="legend" id="legend"></div>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search" type="text" placeholder="搜索 Skill、脚本或门禁…" />
+      </div>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <div class="canvas-card" id="canvas-card"></div>
+    <aside class="detail-panel" id="detail-panel"></aside>
+  </div>
+
+  <footer>
+    <div class="foot-card">
+      <h4>项目目录与磁盘契约</h4>
+      <p>新片建在 <code>项目/&lt;MMDD-主题&gt;/</code>，由 <code>state.json</code> 统一交接，下设 <code>转写/</code> <code>粗剪/</code> <code>美颜/</code> <code>包装/</code> <code>封面/</code> <code>配乐/</code>；成品按完整文件名落盘 <code>成片/</code>，严禁通配符写删。</p>
+    </div>
+    <div class="foot-card">
+      <h4>默认参数与硬门禁</h4>
+      <p>参数定义于 <code>tools/schemas.py</code>：<code>30fps</code>、<code>1.2x</code> 语速、目标响度 <code>-20 LUFS ±1.5 LU</code>；文稿、粗剪、精剪、随笔与发布清单均由 <code>tools/</code> 与 <code>tests/</code> 机械校验 0 错误。</p>
+    </div>
+    <div class="foot-card">
+      <h4>边界与人工确认</h4>
+      <p>美颜、BGM 配乐、多平台定时发布默认关闭，仅用户明确点名时触发；审稿卡点绝不代填「已批准」，抖音默认走 9223 浏览器 CDP 直传，规避 CLI 413 限制。</p>
+    </div>
+  </footer>
+</div>
+
+<script>
+const SKILLS = {
+  // === 1. 制片总控与核心流水线 (12) ===
+  'production-pipeline': {
+    title: '制片人总控 (4 棒接力)', group: '核心制作流水线', accent: 'orange', badge: '总控编排',
+    short: '隔离派发 4 棒子 Agent，主会话不读大文件',
+    desc: '多阶段任务默认入口：主 Agent 仅维护 state.json 与用户决策，将「1.文稿 → 2.粗剪(+美颜) → 并行(3.包装封面/配乐, 4.随笔文案)」隔离派发给独立子 Agent，每棒仅回传 5 行摘要。',
+    scripts: ['invoke_subagent', 'tools/project_state.py'],
+    outputs: ['项目/<MMDD-主题>/state.json', '5 行阶段回执'],
+    path: '.agents/skills/production-pipeline/SKILL.md'
+  },
+  'video-script-review': {
+    title: '转写与文稿审稿', group: '核心制作流水线', accent: 'orange', badge: '第 1 棒 · 必经',
+    short: '原子转写、语义命题去重与文稿过闸',
+    desc: 'Script Editor 子 Agent 执行：对源口播视频做原子转写与语义命题去重，生成带源时间码的剪辑文稿并通过 approved.py 硬门禁；先审稿时标 awaiting_review 等待用户确认。',
+    scripts: ['transcribe_atoms.py', 'approved.py show --atoms', 'approved.py words'],
+    outputs: ['转写/atoms.json', '剪辑文稿.md (0 错误)'],
+    path: '.agents/skills/video-script-review/SKILL.md'
+  },
+  'batch-production': {
+    title: '多条批产编排', group: '核心制作流水线', accent: 'blue', badge: '可选 · ≥3 条',
+    short: '开工检查、批次切点库与排队锁',
+    desc: '同批素材出 3 条及以上成片或共用原话时启用：执行 preflight 开工检查、建立批次切点库使共用段只核一次，并通过 slot.sh 控制并发与双道质检。',
+    scripts: ['preflight.sh', 'cutlib.py', 'slot.sh', 'qc.py'],
+    outputs: ['批次切点库', '多片 cut-plan.json'],
+    path: '.agents/skills/batch-production/SKILL.md'
+  },
+  'source-rough-cut': {
+    title: '粗剪渲染与重拍复检', group: '核心制作流水线', accent: 'orange', badge: '第 2 棒 · 必经',
+    short: '30fps / 1.2x 无字粗剪与 ASR 重拍检查',
+    desc: 'Rough Cut Engineer 子 Agent 执行：核验已批准文稿与 cut-plan，渲染 30fps / 1.2x 无字粗剪（-20 LUFS）与交接包，严禁 --skip-approved-check，并以 ASR 重拍复检 0 错误过闸。',
+    scripts: ['approved.py check --atoms', 'validate_artifacts.py cut-plan', 'render_cut.py', 'qc.py --asr --approved --check-retakes'],
+    outputs: ['粗剪/rough.mp4', '粗剪/handoff.json', '粗剪/captions.json'],
+    path: '.agents/skills/source-rough-cut/SKILL.md'
+  },
+  'wink-cli-beauty': {
+    title: 'Wink CLI 美颜', group: '核心制作流水线', accent: 'blue', badge: '按需 · 女高',
+    short: '自动投递女高风格、核帧并回填原音',
+    desc: '仅在用户指定 Wink CLI 美颜（固定女高风格）且粗剪验收通过后执行：自动投递 rough.mp4、下载核帧并无损回填粗剪原音，产出 report.json (ok=true)。',
+    scripts: ['wink-cli doctor --json', 'wink_beauty.py'],
+    outputs: ['美颜/rough-beauty.mp4', '美颜/report.json'],
+    path: '.agents/skills/wink-cli-beauty/SKILL.md'
+  },
+  'wink-desktop-beauty': {
+    title: 'Wink 桌面端美颜', group: '核心制作流水线', accent: 'blue', badge: '按需 · 伪素颜',
+    short: '点名「瑶瑶美颜」走桌面端伪素颜配方',
+    desc: '仅在用户点名「瑶瑶美颜」（桌面端内“手机端→伪素颜”配方）或「倩文美颜」时启用的 GUI 操作规范，默认 2K/30fps 导出并核实实际像素值。',
+    scripts: ['macOS com.meitu.wink GUI'],
+    outputs: ['美颜-桌面端/rough-beauty.mp4'],
+    path: '.agents/skills/wink-desktop-beauty/SKILL.md'
+  },
+  'cover-big-songti': {
+    title: '大字宋体封面', group: '核心制作流水线', accent: 'orange', badge: '第 3 棒 · 默认封面',
+    short: '3:4 抠像压白粗宋体 + 接片头 0.2s',
+    desc: '默认竖版封面（1080×1440）：人物抠像压在两行超大白色粗宋体主标题前 + 底部黄字深色条副标题（字不压脸、不署名），并拼接为片头 0.2 秒静音静帧。',
+    scripts: ['make_cover.py', 'prepend_cover.py'],
+    outputs: ['成片/<片名>-封面.png', '带片头成片.mp4'],
+    path: '.agents/skills/cover-big-songti/SKILL.md'
+  },
+  'koubo-songti-gradient-cover': {
+    title: '宋体渐变封面', group: '核心制作流水线', accent: 'blue', badge: '可选封面',
+    short: '全幅人像 + 底部黑渐变与右下角署名',
+    desc: '仅点名「渐变封面」时使用：真实人物全幅底图、底部黑色渐变遮罩、白色宋体大标题与右下角细体署名。',
+    scripts: ['渐变封面生成脚本'],
+    outputs: ['成片/<片名>-渐变封面.png'],
+    path: '.agents/skills/koubo-songti-gradient-cover/SKILL.md'
+  },
+  'bgm-mix': {
+    title: '无损配乐混音', group: '核心制作流水线', accent: 'blue', badge: '可选 · 曲库',
+    short: '-c:v copy 零重编码、BGM 约 -39 LUFS',
+    desc: '默认关闭；仅用户点名加 BGM 时从 音乐库/正式库（catalog.json）选曲，视频流无损直通，BGM 压低至约 -39 LUFS 轻闪避并避开片头 0.2s 封面静帧。',
+    scripts: ['mix_bgm.py', '音乐库/catalog.json'],
+    outputs: ['配乐/mix-report.json', '成片/<片名>.mp4'],
+    path: '.agents/skills/bgm-mix/SKILL.md'
+  },
+  'yaoyao-suibi': {
+    title: '瑶瑶随笔文案', group: '核心制作流水线', accent: 'green', badge: '第 4 棒 · 并行',
+    short: '短句分行、思考裂缝、先给 3 个方向',
+    desc: 'Copywriter 子 Agent 与第 3 棒并行执行：按瑶瑶随笔体（短句分行、口语化、保留思考裂缝）撰写多平台发布文案与公众号随笔，先出 3 个方向并经 lint_suibi.py 0 错误检验。',
+    scripts: ['tools/lint_suibi.py', 'references/samples.md'],
+    outputs: ['发布文案.md (0 错误)'],
+    path: '.agents/skills/yaoyao-suibi/SKILL.md'
+  },
+  'koubo-hengping': {
+    title: '横屏发布会风包装', group: '视觉包装与动效', accent: 'orange', badge: '第 3 棒 · 默认横版',
+    short: '16:9 苹果发布会极简排版 + 底部双语字幕',
+    desc: '横屏口播默认视觉包装：黑白极简排版、内容驱动动效与底部黑底中英双语原话字幕，严格沿用粗剪时间轴与响度。',
+    scripts: ['tools/validate_artifacts.py handoff'],
+    outputs: ['成片/<片名>-横版苹果风格.mp4'],
+    path: '.agents/skills/koubo-hengping/SKILL.md'
+  },
+  'koubo-shuping': {
+    title: '竖屏苹果极简包装', group: '视觉包装与动效', accent: 'orange', badge: '第 3 棒 · 默认竖版',
+    short: '9:16 留白白字 + 关键词强调动效',
+    desc: '竖屏口播默认视觉包装：苹果极简白字、呼吸留白与关键词强调动效，保留原话字幕且不叠加变速或增益。',
+    scripts: ['tools/validate_artifacts.py handoff'],
+    outputs: ['成片/<片名>-竖版苹果风格.mp4'],
+    path: '.agents/skills/koubo-shuping/SKILL.md'
+  },
+
+  // === 2. 视觉包装与动效引擎 (6) ===
+  'koubo-paper-broll': {
+    title: '暖纸白杂志 B-roll', group: '视觉包装与动效', accent: 'blue', badge: '可选 · 杂志风',
+    short: 'HyperFrames + GSAP 全屏 #F4F1EA 图形切入',
+    desc: '基于 HyperFrames + GSAP 的暖纸白（#F4F1EA）极简杂志风全屏图形 B-roll 切入，瑶瑶近期高频成片风格，底部保留双语字幕。',
+    scripts: ['HyperFrames + GSAP 渲染'],
+    outputs: ['成片/<片名>-横版/竖版苹果杂志Broll.mp4'],
+    path: '.agents/skills/koubo-paper-broll/SKILL.md'
+  },
+  'koubo-jingjian-packaging': {
+    title: '9:16 抖音精剪包装', group: '视觉包装与动效', accent: 'blue', badge: '可选 · Vision 抠像',
+    short: 'Apple Vision 抠像 + 6 套高频知识版式',
+    desc: '使用 Apple Vision 人物抠像与 CoreGraphics 渲染 6 套高频知识口播版式（聚光灯、虚线大字报、头顶穿插字等），受 validate_jingjian.py 节奏契约校验。',
+    scripts: ['package.sh', 'render_jingjian.swift', 'tools/validate_jingjian.py'],
+    outputs: ['包装/精剪成片.mp4'],
+    path: '.agents/skills/koubo-jingjian-packaging/SKILL.md'
+  },
+  'koubo-claude-editorial': {
+    title: 'Claude 风瑞士研报精剪', group: '视觉包装与动效', accent: 'blue', badge: '可选 · Remotion',
+    short: '暖白档案纸 + 朱红书脊线 + 6 套数据模板',
+    desc: '基于 Remotion 与 Anthropic frontend-design 规范的横屏高密度研报风：#F4F1EA 纸纹、#E03E1A 书脊线、手机端超大字号、6 套 JSON 驱动卡片模板与右下角 320×180 画中画陪跑。',
+    scripts: ['engine/src/templates/*.tsx', 'VideoOverlayDemo.tsx'],
+    outputs: ['成片/<片名>-横版Claude风.mp4'],
+    path: '.agents/skills/koubo-claude-editorial/SKILL.md'
+  },
+  'hyperframes-core': {
+    title: 'HyperFrames Core 契约', group: '视觉包装与动效', accent: 'blue', badge: '动效底座',
+    short: 'HTML 时间轴轨道与确定性渲染契约',
+    desc: '定义 HyperFrames 合成的 HTML 结构、data-* 时间轴属性、子合成与确定性 Seek-safe 渲染规范，支撑暖纸白 B-roll 等代码化视频。',
+    scripts: ['index.html 合成契约'],
+    outputs: ['可渲染 HTML 合成工程'],
+    path: '.agents/skills/hyperframes-core/SKILL.md'
+  },
+  'hyperframes-animation': {
+    title: 'HyperFrames Animation', group: '视觉包装与动效', accent: 'blue', badge: '动效编排',
+    short: 'GSAP / Lottie / Three.js 与 24 种字效',
+    desc: '提供原子运动规则、多阶段场景蓝图、24 种文字动效及 7 大运行时适配器，保证单时间轴确定性帧渲染。',
+    scripts: ['animation-map.mjs', 'package-loader.mjs'],
+    outputs: ['确定性动画时间轴'],
+    path: '.agents/skills/hyperframes-animation/SKILL.md'
+  },
+  'hyperframes-cli': {
+    title: 'HyperFrames CLI', group: '视觉包装与动效', accent: 'blue', badge: '渲染闭环',
+    short: '静态检查、截图对比与本地/云端渲染',
+    desc: '覆盖 HyperFrames 工程的 check / preview / render 命令行闭环与故障排查。',
+    scripts: ['hyperframes CLI'],
+    outputs: ['MP4 渲染成片与诊断日志'],
+    path: '.agents/skills/hyperframes-cli/SKILL.md'
+  },
+
+  // === 3. 多端分发与公众号 (3) ===
+  'multi-platform-video-publish': {
+    title: '多平台定时发布', group: '多端分发与公众号', accent: 'green', badge: '手动触发',
+    short: '视频号 & 抖音 9223 CDP 浏览器直传',
+    desc: '绝不自动执行，须经 validate_manifest.py 校验并由用户确认清单后触发：批量定时上传微信视频号与抖音（抖音默认走 9223 浏览器直传，规避 CLI 413 限制；复盘配合 douyin-open-cli）。',
+    scripts: ['tools/validate_manifest.py --check-window', 'publish_all.py'],
+    outputs: ['视频号 & 抖音定时发布记录'],
+    path: '.agents/skills/multi-platform-video-publish/SKILL.md'
+  },
+  'gzh-paiban': {
+    title: '公众号杂志风排版', group: '多端分发与公众号', accent: 'green', badge: '图文精排',
+    short: 'PingFang 细体、黑白灰与金句块 HTML',
+    desc: '把随笔文稿排成可直接粘贴进微信公众号编辑器的内联样式 HTML，采用杂志感细体、留白节奏与金句块视觉规范。',
+    scripts: ['references/style-guide.md'],
+    outputs: ['公众号精排内联 HTML'],
+    path: '.agents/skills/gzh-paiban/SKILL.md'
+  },
+  'wechat-to-douyin': {
+    title: '公众号转抖音文章', group: '多端分发与公众号', accent: 'green', badge: '跨端同步',
+    short: '抓原文无水印图，自动灌入抖音编辑页',
+    desc: '读取 mp.weixin.qq.com 链接，抓取原文与原图并映射为抖音 tiptap 编辑器格式，在已登录 Chrome 新开标签页一次灌好，停在编辑页等人工上传头图与发布。',
+    scripts: ['scripts/wx2douyin.py', 'osascript + Chrome'],
+    outputs: ['~/Downloads/wx2douyin/<id>/', '抖音文章待检查草稿'],
+    path: '.agents/skills/wechat-to-douyin/SKILL.md'
+  },
+
+  // === 4. 工程门禁与状态中枢 (4) ===
+  'project-state': {
+    title: '项目交接状态机', group: '工程门禁与契约', accent: 'orange', badge: 'tools/ 中枢',
+    short: 'init / show / next / update 维护 state.json',
+    desc: '4 棒子 Agent 流水线的磁盘状态真源：记录素材路径、画幅、美颜/包装/配乐选项、各阶段状态与产物路径，支持任意单步续作。',
+    scripts: ['tools/project_state.py', 'tools/schemas.py'],
+    outputs: ['项目/<MMDD-主题>/state.json'],
+    path: 'tools/project_state.py'
+  },
+  'validate-artifacts': {
+    title: '粗剪与包装契约校验', group: '工程门禁与契约', accent: 'blue', badge: '硬门禁',
+    short: '校验 cut-plan / captions / chapters / 精剪',
+    desc: '基于 tools/schemas.py 类型契约，机械校验 cut-plan.json、粗剪 handoff 交接包与精剪 plan.json 的节奏、时间轴与路径完整性。',
+    scripts: ['tools/validate_artifacts.py', 'tools/validate_jingjian.py', 'tools/schemas.py'],
+    outputs: ['0 错误契约校验结果'],
+    path: 'tools/validate_artifacts.py'
+  },
+  'validate-manifest': {
+    title: '发布清单与时间窗校验', group: '工程门禁与契约', accent: 'green', badge: '发布闸门',
+    short: '校验标题≤16字、无逗号、抖音 2h~14d 窗口',
+    desc: '发布前强制闸门：检查仅限活跃平台（channels/douyin）、标题字数与标点、ISO 时间格式、抖音定时窗口与跨工作室路径污染。',
+    scripts: ['tools/validate_manifest.py --check-window'],
+    outputs: ['合规 publish-manifest.json'],
+    path: 'tools/validate_manifest.py'
+  },
+  'lint-and-tests': {
+    title: '随笔 / 仓库 Lint 与单测', group: '工程门禁与契约', accent: 'green', badge: '质量护栏',
+    short: '随笔行宽/禁词检查 + 链接与门禁单测',
+    desc: '三道静态质量护栏：lint_suibi.py 检查随笔 ≤25 字行宽与 AI 套话禁词；lint_repo.py 校验全仓库文档链接与路径；test_pipeline_gates.py 保障门禁回归。',
+    scripts: ['tools/lint_suibi.py', 'tools/lint_repo.py', 'tests/test_pipeline_gates.py'],
+    outputs: ['全仓与流水线门禁测试报告'],
+    path: 'tests/test_pipeline_gates.py'
+  }
+};
+
+const ACCENT_HEX = {
+  orange: { main: '#d97757', soft: 'rgba(217, 119, 87, 0.12)' },
+  blue:   { main: '#6a9bcc', soft: 'rgba(106, 155, 204, 0.14)' },
+  green:  { main: '#788c5d', soft: 'rgba(120, 140, 93, 0.14)' },
+};
+
+const VIEWS = {
+  relay: {
+    intro: '<strong>4 棒子 Agent 接力主线</strong> — 制片人总控维护 <code>state.json</code>，隔离派发 1.文稿 → 2.粗剪(+美颜) → 并行(3.包装封面/配乐, 4.随笔文案)。',
+    legend: [
+      { color: '#d97757', label: '总控与默认主线' },
+      { color: '#6a9bcc', label: '按需美颜 / 包装 / 配乐分支' },
+      { color: '#788c5d', label: '并行第 4 棒与交付' },
+    ],
+    width: 1140, height: 690,
+    headings: [
+      { text: '总控与交接单', x: 16, y: 4 },
+      { text: '第 1 棒 · 文稿', x: 212, y: 4 },
+      { text: '第 2 棒 · 粗剪(+美颜)', x: 408, y: 4 },
+      { text: '第 3 棒 · 5 套视觉包装', x: 604, y: 4 },
+      { text: '封面 / 配乐 & 第 4 棒', x: 804, y: 4 },
+    ],
+    nodes: [
+      // 主干行 (y = 160)
+      { id: 'production-pipeline', x: 16,  y: 160, w: 168, ports: ['r', 'b'] },
+      { id: 'video-script-review', x: 212, y: 160, w: 168, ports: ['l', 'r'] },
+      { id: 'source-rough-cut',    x: 408, y: 160, w: 168, ports: ['l', 'r', 't', 'b'] },
+      { id: 'koubo-hengping',      x: 604, y: 160, w: 172, ports: ['l', 'r', 't', 'b'] },
+      { id: 'cover-big-songti',    x: 804, y: 160, w: 158, ports: ['l', 'r', 't', 'b'] },
+      { id: 'yaoyao-suibi',        x: 984, y: 160, w: 142, ports: ['l', 't', 'b'] },
+
+      // 上方支线 (y = 34)
+      { id: 'batch-production',    x: 212, y: 34,  w: 168, compact: true, ports: ['r'] },
+      { id: 'wink-cli-beauty',     x: 408, y: 34,  w: 168, compact: true, ports: ['b', 'r'] },
+      { id: 'bgm-mix',             x: 804, y: 34,  w: 158, compact: true, ports: ['b', 'r'] },
+      { id: 'multi-platform-video-publish', x: 984, y: 34, w: 142, compact: true, ports: ['l', 'b'] },
+
+      // 下方支线（宽裕垂直间距 114px，彻底 0 重叠）
+      { id: 'project-state',       x: 16,  y: 310, w: 168, compact: true, ports: ['t', 'r'] },
+      { id: 'wink-desktop-beauty', x: 408, y: 310, w: 168, compact: true, ports: ['t', 'r'] },
+      { id: 'koubo-shuping',       x: 604, y: 310, w: 172, compact: true, ports: ['l', 'r'] },
+      { id: 'koubo-paper-broll',   x: 604, y: 424, w: 172, compact: true, ports: ['l', 'r'] },
+      { id: 'koubo-jingjian-packaging', x: 604, y: 538, w: 172, compact: true, ports: ['l', 'r'] },
+      { id: 'koubo-claude-editorial',   x: 804, y: 424, w: 158, compact: true, ports: ['l', 't'] },
+      { id: 'koubo-songti-gradient-cover', x: 804, y: 310, w: 158, compact: true, ports: ['t'] },
+    ],
+    edges: [
+      { from: 'production-pipeline', to: 'video-script-review', type: 'main' },
+      { from: 'production-pipeline', to: 'project-state',       type: 'main', fp: 'b', tp: 't' },
+      { from: 'video-script-review', to: 'source-rough-cut',    type: 'main' },
+      { from: 'source-rough-cut',    to: 'koubo-hengping',      type: 'main' },
+      { from: 'koubo-hengping',      to: 'cover-big-songti',    type: 'main' },
+      { from: 'cover-big-songti',    to: 'yaoyao-suibi',        type: 'green' },
+
+      // 支线与可选分支
+      { from: 'batch-production',    to: 'source-rough-cut',    type: 'branch', fp: 'r', tp: 't' },
+      { from: 'source-rough-cut',    to: 'wink-cli-beauty',     type: 'branch', fp: 't', tp: 'b' },
+      { from: 'wink-cli-beauty',     to: 'koubo-hengping',      type: 'branch', fp: 'r', tp: 't' },
+      { from: 'source-rough-cut',    to: 'wink-desktop-beauty', type: 'branch', fp: 'b', tp: 't' },
+      { from: 'source-rough-cut',    to: 'koubo-shuping',       type: 'branch', fp: 'r', tp: 'l' },
+      { from: 'source-rough-cut',    to: 'koubo-paper-broll',   type: 'branch', fp: 'r', tp: 'l' },
+      { from: 'source-rough-cut',    to: 'koubo-jingjian-packaging', type: 'branch', fp: 'r', tp: 'l' },
+      { from: 'koubo-shuping',       to: 'cover-big-songti',    type: 'branch', fp: 'r', tp: 'l' },
+      { from: 'koubo-paper-broll',   to: 'cover-big-songti',    type: 'branch', fp: 'r', tp: 'l' },
+      { from: 'koubo-jingjian-packaging', to: 'cover-big-songti', type: 'branch', fp: 'r', tp: 'l' },
+      { from: 'koubo-paper-broll',   to: 'koubo-claude-editorial', type: 'branch', fp: 'r', tp: 'l' },
+      { from: 'koubo-claude-editorial', to: 'cover-big-songti', type: 'branch', fp: 't', tp: 'b' },
+      { from: 'cover-big-songti',    to: 'koubo-songti-gradient-cover', type: 'branch', fp: 'b', tp: 't' },
+      { from: 'cover-big-songti',    to: 'bgm-mix',             type: 'branch', fp: 't', tp: 'b' },
+      { from: 'bgm-mix',             to: 'multi-platform-video-publish', type: 'branch', fp: 'r', tp: 'l' },
+      { from: 'yaoyao-suibi',        to: 'multi-platform-video-publish', type: 'branch', fp: 't', tp: 'b' },
+    ]
+  },
+
+  publishing: {
+    intro: '<strong>多端分发与代码化动效引擎</strong> — 上路展示 HyperFrames / Remotion 支撑的高阶视觉包装，下路展示随笔→公众号→抖音文章与双平台定时直传。',
+    legend: [
+      { color: '#d97757', label: '内容与成片源头' },
+      { color: '#6a9bcc', label: 'HyperFrames / Remotion 渲染层' },
+      { color: '#788c5d', label: '多端分发与图文同步' },
+    ],
+    width: 1020, height: 568,
+    headings: [
+      { text: '1 · 底座引擎 / 文案源头', x: 16, y: 4 },
+      { text: '2 · 视觉包装 / 排版转换', x: 350, y: 4 },
+      { text: '3 · 多平台交付与同步', x: 700, y: 4 },
+    ],
+    nodes: [
+      { id: 'hyperframes-core',      x: 16,  y: 44,  w: 220, ports: ['r'] },
+      { id: 'hyperframes-animation', x: 16,  y: 172, w: 220, ports: ['r'] },
+      { id: 'hyperframes-cli',       x: 16,  y: 300, w: 220, ports: ['r'] },
+      { id: 'yaoyao-suibi',          x: 16,  y: 428, w: 220, ports: ['r'] },
+
+      { id: 'koubo-paper-broll',     x: 350, y: 44,  w: 230, ports: ['l', 'r'] },
+      { id: 'koubo-claude-editorial',x: 350, y: 172, w: 230, ports: ['l', 'r'] },
+      { id: 'validate-manifest',     x: 350, y: 300, w: 230, compact: true, ports: ['r'] },
+      { id: 'gzh-paiban',            x: 350, y: 428, w: 230, ports: ['l', 'r'] },
+
+      { id: 'multi-platform-video-publish', x: 700, y: 172, w: 260, ports: ['l'] },
+      { id: 'wechat-to-douyin',      x: 700, y: 428, w: 260, ports: ['l'] },
+    ],
+    edges: [
+      { from: 'hyperframes-core',      to: 'koubo-paper-broll', type: 'blue' },
+      { from: 'hyperframes-animation', to: 'koubo-paper-broll', type: 'blue' },
+      { from: 'hyperframes-cli',       to: 'koubo-paper-broll', type: 'blue' },
+      { from: 'koubo-paper-broll',     to: 'multi-platform-video-publish', type: 'main' },
+      { from: 'koubo-claude-editorial',to: 'multi-platform-video-publish', type: 'main' },
+      { from: 'validate-manifest',     to: 'multi-platform-video-publish', type: 'green' },
+      { from: 'yaoyao-suibi',          to: 'multi-platform-video-publish', type: 'branch' },
+      { from: 'yaoyao-suibi',          to: 'gzh-paiban',        type: 'green' },
+      { from: 'gzh-paiban',            to: 'wechat-to-douyin',  type: 'green' },
+    ]
+  },
+
+  gates: {
+    intro: '<strong>硬门禁与契约体系</strong> — 根目录 <code>tools/</code> 与 <code>tests/</code> 机械锁死每一步交接，禁止绕过审稿检查与时间窗约束。',
+    legend: [
+      { color: '#d97757', label: '状态中枢' },
+      { color: '#6a9bcc', label: '制品与节奏契约校验' },
+      { color: '#788c5d', label: '随笔 / 发布 / 回归单测' },
+    ],
+    width: 1020, height: 500,
+    headings: [
+      { text: '1 · 机械门禁脚本 (tools/ & tests/)', x: 16, y: 4 },
+      { text: '2 · 强约束的业务环节', x: 380, y: 4 },
+      { text: '3 · 最终可信产出', x: 740, y: 4 },
+    ],
+    nodes: [
+      { id: 'project-state',      x: 16,  y: 44,  w: 250, ports: ['r'] },
+      { id: 'validate-artifacts', x: 16,  y: 164, w: 250, ports: ['r'] },
+      { id: 'lint-and-tests',     x: 16,  y: 284, w: 250, ports: ['r'] },
+      { id: 'validate-manifest',  x: 16,  y: 400, w: 250, compact: true, ports: ['r'] },
+
+      { id: 'production-pipeline',x: 380, y: 44,  w: 240, ports: ['l', 'r'] },
+      { id: 'source-rough-cut',   x: 380, y: 164, w: 240, ports: ['l', 'r'] },
+      { id: 'koubo-jingjian-packaging', x: 380, y: 284, w: 240, ports: ['l', 'r'] },
+      { id: 'yaoyao-suibi',       x: 380, y: 400, w: 240, compact: true, ports: ['l', 'r'] },
+
+      { id: 'multi-platform-video-publish', x: 740, y: 224, w: 250, ports: ['l'] },
+    ],
+    edges: [
+      { from: 'project-state',      to: 'production-pipeline', type: 'main' },
+      { from: 'validate-artifacts', to: 'source-rough-cut',    type: 'blue' },
+      { from: 'validate-artifacts', to: 'koubo-jingjian-packaging', type: 'blue' },
+      { from: 'lint-and-tests',     to: 'yaoyao-suibi',        type: 'green' },
+      { from: 'validate-manifest',  to: 'multi-platform-video-publish', type: 'green' },
+      { from: 'production-pipeline',to: 'multi-platform-video-publish', type: 'branch' },
+      { from: 'source-rough-cut',   to: 'multi-platform-video-publish', type: 'branch' },
+      { from: 'koubo-jingjian-packaging', to: 'multi-platform-video-publish', type: 'branch' },
+      { from: 'yaoyao-suibi',       to: 'multi-platform-video-publish', type: 'branch' },
+    ]
+  }
+};
+
+const OVERVIEW_GROUPS = [
+  {
+    title: '核心制作流水线 (10)', color: '#d97757',
+    ids: ['production-pipeline','video-script-review','batch-production','source-rough-cut','wink-cli-beauty','wink-desktop-beauty','cover-big-songti','koubo-songti-gradient-cover','bgm-mix','yaoyao-suibi']
+  },
+  {
+    title: '视觉包装与动效引擎 (8)', color: '#6a9bcc',
+    ids: ['koubo-hengping','koubo-shuping','koubo-paper-broll','koubo-jingjian-packaging','koubo-claude-editorial','hyperframes-core','hyperframes-animation','hyperframes-cli']
+  },
+  {
+    title: '多端分发与公众号 (3)', color: '#788c5d',
+    ids: ['multi-platform-video-publish','gzh-paiban','wechat-to-douyin']
+  },
+  {
+    title: '工程门禁与状态中枢 (4)', color: '#d97757',
+    ids: ['project-state','validate-artifacts','validate-manifest','lint-and-tests']
+  }
+];
+
+let state = {
+  view: 'relay',
+  selected: 'production-pipeline',
+  query: ''
+};
+
+const canvasCard = document.getElementById('canvas-card');
+const detailPanel = document.getElementById('detail-panel');
+const viewIntro = document.getElementById('view-intro');
+const legendEl = document.getElementById('legend');
+
+function render() {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === state.view));
+
+  if (state.view === 'all') {
+    viewIntro.innerHTML = '<strong>全项目 25 个核心节点总览</strong> — 含 21 个实装 Skill 与 4 个 <code>tools/</code> & <code>tests/</code> 工程门禁节点，点击任意胶囊查看详情。';
+    legendEl.innerHTML = '';
+    renderOverview();
+  } else {
+    const cfg = VIEWS[state.view];
+    viewIntro.innerHTML = cfg.intro;
+    legendEl.innerHTML = cfg.legend.map(l => `<span class="legend-item"><span class="dot" style="background:${l.color}"></span>${l.label}</span>`).join('');
+    if (!cfg.nodes.some(n => n.id === state.selected)) {
+      state.selected = cfg.nodes[0].id;
+    }
+    renderDiagram(cfg);
+  }
+  renderDetail(state.selected);
+}
+
+function matchesQuery(id) {
+  const q = state.query.trim().toLowerCase();
+  if (!q) return true;
+  const s = SKILLS[id];
+  return `${id} ${s.title} ${s.short} ${s.desc} ${(s.scripts||[]).join(' ')} ${(s.outputs||[]).join(' ')}`.toLowerCase().includes(q);
+}
+
+function renderDiagram(cfg) {
+  canvasCard.innerHTML = '';
+  const wrap = document.createElement('div');
+  wrap.className = 'diagram-wrap';
+
+  const diagram = document.createElement('div');
+  diagram.className = 'diagram';
+  diagram.style.width = cfg.width + 'px';
+  diagram.style.height = cfg.height + 'px';
+
+  (cfg.headings || []).forEach(h => {
+    const el = document.createElement('div');
+    el.className = 'col-heading';
+    el.style.left = h.x + 'px';
+    el.style.top = h.y + 'px';
+    el.textContent = h.text;
+    diagram.appendChild(el);
+  });
+
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'wires');
+  diagram.appendChild(svg);
+
+  const nodeEls = {};
+  cfg.nodes.forEach(n => {
+    const s = SKILLS[n.id];
+    const acc = ACCENT_HEX[s.accent] || ACCENT_HEX.orange;
+    const el = document.createElement('div');
+    el.className = `node ${n.compact ? 'compact' : ''} ${state.selected === n.id ? 'selected' : ''}`;
+    if (!matchesQuery(n.id)) el.classList.add('dim');
+    el.style.left = n.x + 'px';
+    el.style.top = n.y + 'px';
+    el.style.width = n.w + 'px';
+    el.style.setProperty('--accent', acc.main);
+    el.style.setProperty('--accent-soft', acc.soft);
+
+    const portsHtml = (n.ports || []).map(p => `<span class="port port-${p}"></span>`).join('');
+    el.innerHTML = `
+      ${portsHtml}
+      <div class="node-top">
+        <span class="step-num">${s.badge}</span>
+      </div>
+      <div class="node-title">${s.title}</div>
+      <div class="node-sub">${s.short}</div>
+    `;
+    el.addEventListener('click', () => {
+      state.selected = n.id;
+      render();
+    });
+    diagram.appendChild(el);
+    nodeEls[n.id] = { cfg: n, el };
+  });
+
+  wrap.appendChild(diagram);
+  canvasCard.appendChild(wrap);
+
+  const availW = canvasCard.clientWidth - 48;
+  const scale = Math.min(1, availW / cfg.width);
+  diagram.style.transform = `scale(${scale})`;
+  wrap.style.height = Math.ceil(cfg.height * scale) + 'px';
+
+  requestAnimationFrame(() => {
+    const ns = 'http://www.w3.org/2000/svg';
+    cfg.edges.forEach(e => {
+      const a = nodeEls[e.from], b = nodeEls[e.to];
+      if (!a || !b) return;
+      const p1 = getAnchor(a, e.fp || 'r');
+      const p2 = getAnchor(b, e.tp || 'l');
+      const path = document.createElementNS(ns, 'path');
+
+      let d;
+      const fp = e.fp || 'r', tp = e.tp || 'l';
+      if ((fp === 'r' && tp === 'l') || (fp === 'l' && tp === 'r')) {
+        const dx = Math.abs(p2.x - p1.x) * 0.48;
+        const dir1 = fp === 'r' ? 1 : -1;
+        const dir2 = tp === 'l' ? -1 : 1;
+        d = `M ${p1.x} ${p1.y} C ${p1.x + dx * dir1} ${p1.y}, ${p2.x + dx * dir2} ${p2.y}, ${p2.x} ${p2.y}`;
+      } else if ((fp === 'b' && tp === 't') || (fp === 't' && tp === 'b')) {
+        const dy = Math.abs(p2.y - p1.y) * 0.48;
+        const dir1 = fp === 'b' ? 1 : -1;
+        const dir2 = tp === 't' ? -1 : 1;
+        d = `M ${p1.x} ${p1.y} C ${p1.x} ${p1.y + dy * dir1}, ${p2.x} ${p2.y + dy * dir2}, ${p2.x} ${p2.y}`;
+      } else {
+        const cx = fp === 'r' ? p2.x : p1.x;
+        const cy = fp === 'r' ? p1.y : p2.y;
+        d = `M ${p1.x} ${p1.y} Q ${cx} ${cy}, ${p2.x} ${p2.y}`;
+      }
+
+      const isRel = state.selected === e.from || state.selected === e.to;
+      path.setAttribute('d', d);
+      path.setAttribute('class', `wire wire-${e.type} ${isRel ? 'active' : ''}`);
+      svg.appendChild(path);
+    });
+  });
+}
+
+function getAnchor(item, side) {
+  const x = item.cfg.x, y = item.cfg.y;
+  const w = item.el.offsetWidth, h = item.el.offsetHeight;
+  if (side === 'l') return { x, y: y + h / 2 };
+  if (side === 'r') return { x: x + w, y: y + h / 2 };
+  if (side === 't') return { x: x + w / 2, y };
+  if (side === 'b') return { x: x + w / 2, y: y + h };
+  return { x: x + w / 2, y: y + h / 2 };
+}
+
+function renderOverview() {
+  canvasCard.innerHTML = '';
+  const grid = document.createElement('div');
+  grid.className = 'overview-grid';
+
+  OVERVIEW_GROUPS.forEach(g => {
+    const box = document.createElement('div');
+    box.className = 'ov-group';
+    box.innerHTML = `
+      <div class="ov-group-head">
+        <div class="ov-group-title"><span class="dot" style="background:${g.color}"></span>${g.title}</div>
+      </div>
+      <div class="ov-items"></div>
+    `;
+    const items = box.querySelector('.ov-items');
+    g.ids.forEach(id => {
+      const s = SKILLS[id];
+      const chip = document.createElement('button');
+      chip.className = `ov-chip ${state.selected === id ? 'selected' : ''} ${matchesQuery(id) ? '' : 'dim'}`;
+      chip.textContent = s.title;
+      chip.title = id;
+      chip.addEventListener('click', () => {
+        state.selected = id;
+        render();
+      });
+      items.appendChild(chip);
+    });
+    grid.appendChild(box);
+  });
+  canvasCard.appendChild(grid);
+}
+
+function renderDetail(id) {
+  const s = SKILLS[id];
+  if (!s) return;
+  const acc = ACCENT_HEX[s.accent] || ACCENT_HEX.orange;
+
+  let prevs = [], nexts = [];
+  if (state.view !== 'all') {
+    const edges = VIEWS[state.view].edges || [];
+    prevs = [...new Set(edges.filter(e => e.to === id).map(e => e.from))];
+    nexts = [...new Set(edges.filter(e => e.from === id).map(e => e.to))];
+  }
+
+  detailPanel.innerHTML = `
+    <div class="detail-kicker" style="background:${acc.soft}; color:${acc.main};">${s.group} · ${s.badge}</div>
+    <h2>${s.title}</h2>
+    <div class="detail-id">${id}</div>
+    <p class="detail-desc">${s.desc}</p>
+
+    <div class="detail-group">
+      <h3>核心脚本与检查</h3>
+      <div class="pill-list">${(s.scripts || []).map(x => `<span class="pill">${x}</span>`).join('')}</div>
+    </div>
+
+    <div class="detail-group">
+      <h3>主要产出</h3>
+      <div class="pill-list">${(s.outputs || []).map(x => `<span class="pill">${x}</span>`).join('')}</div>
+    </div>
+
+    ${prevs.length ? `
+      <div class="detail-group">
+        <h3>上游来自</h3>
+        ${prevs.map(pid => `<button class="rel-btn" onclick="selectSkill('${pid}')"><strong>← ${SKILLS[pid].title}</strong><span>${pid}</span></button>`).join('')}
+      </div>
+    ` : ''}
+
+    ${nexts.length ? `
+      <div class="detail-group">
+        <h3>下游流向</h3>
+        ${nexts.map(nid => `<button class="rel-btn" onclick="selectSkill('${nid}')"><strong>→ ${SKILLS[nid].title}</strong><span>${nid}</span></button>`).join('')}
+      </div>
+    ` : ''}
+
+    <div class="detail-path">${s.path}</div>
+  `;
+}
+
+function selectSkill(id) {
+  state.selected = id;
+  render();
+}
+
+document.getElementById('tabs').addEventListener('click', e => {
+  const btn = e.target.closest('.tab');
+  if (!btn) return;
+  state.view = btn.dataset.view;
+  render();
+});
+
+document.getElementById('search').addEventListener('input', e => {
+  state.query = e.target.value;
+  render();
+});
+
+window.addEventListener('resize', () => {
+  if (state.view !== 'all') render();
+});
+
+render();
+</script>
+</body>
+</html>

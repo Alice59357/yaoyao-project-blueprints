@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Finance News Studio 财经新闻短片生产线 · 项目蓝图</title>
+<style>
+  /* Anthropic Brand Guidelines Palette */
+  :root {
+    --dark: #141413;
+    --light: #faf9f5;
+    --surface: #ffffff;
+    --subtle: #f2f0e8;
+    --light-gray: #e8e6dc;
+    --border: #dfdcd0;
+    --mid-gray: #b0aea5;
+    --muted: #6b6961;
+
+    --orange: #d97757;
+    --orange-soft: rgba(217, 119, 87, 0.11);
+    --blue: #6a9bcc;
+    --blue-soft: rgba(106, 155, 204, 0.12);
+    --green: #788c5d;
+    --green-soft: rgba(120, 140, 93, 0.12);
+
+    --font-heading: "Poppins", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", Arial, sans-serif;
+    --font-body: "Lora", "Songti SC", "STSong", Georgia, "PingFang SC", serif;
+    --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--light);
+    color: var(--dark);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 40px 32px 64px;
+  }
+
+  .back-hub {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    margin-bottom: 12px;
+    padding: 5px 11px;
+    border-radius: 8px;
+    background: var(--subtle);
+    border: 1px solid var(--light-gray);
+    transition: all 0.15s ease;
+  }
+  .back-hub:hover {
+    color: var(--dark);
+    border-color: var(--orange);
+    background: var(--surface);
+  }
+
+  header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--light-gray);
+  }
+  .title-block h1 {
+    font-family: var(--font-heading);
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.4px;
+    color: var(--dark);
+    line-height: 1.2;
+  }
+  .title-block p {
+    font-family: var(--font-body);
+    font-size: 15px;
+    color: var(--muted);
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+
+  .tabs {
+    display: inline-flex;
+    background: var(--subtle);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--light-gray);
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-ui);
+    font-size: 13.5px;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .tab:hover { color: var(--dark); }
+  .tab.active {
+    background: var(--surface);
+    color: var(--dark);
+    box-shadow: 0 1px 3px rgba(20, 20, 19, 0.08);
+  }
+  .tab .count {
+    font-size: 11.5px;
+    color: var(--mid-gray);
+    font-weight: 500;
+  }
+  .tab.active .count { color: var(--orange); }
+
+  .view-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 24px 0 20px;
+  }
+  .view-intro {
+    font-family: var(--font-body);
+    font-size: 14.5px;
+    color: var(--muted);
+  }
+  .view-intro strong { color: var(--dark); font-weight: 600; }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 7px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  .search-wrap {
+    position: relative;
+    width: 240px;
+  }
+  .search-wrap input {
+    width: 100%;
+    padding: 8px 12px 8px 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--dark);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-wrap input:focus { border-color: var(--orange); }
+  .search-wrap svg {
+    position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    width: 14px; height: 14px; color: var(--mid-gray); pointer-events: none;
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 1fr 330px;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 1024px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+
+  .canvas-card {
+    background: var(--subtle);
+    border: 1px solid var(--light-gray);
+    border-radius: 20px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .diagram-wrap {
+    position: relative;
+    width: 100%;
+  }
+  .diagram {
+    position: relative;
+    transform-origin: top left;
+  }
+
+  svg.wires {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .wire {
+    fill: none;
+    stroke: var(--mid-gray);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    transition: stroke 0.18s, stroke-width 0.18s, opacity 0.18s;
+  }
+  .wire-main { stroke: var(--orange); stroke-width: 2.2; }
+  .wire-branch { stroke: #c2bfb4; stroke-dasharray: 5 5; stroke-width: 1.6; }
+  .wire-blue { stroke: var(--blue); stroke-width: 1.8; }
+  .wire-green { stroke: var(--green); stroke-width: 1.8; }
+  .wire.dim { opacity: 0.2; }
+  .wire.active { stroke-width: 2.8; opacity: 1; }
+
+  .node {
+    position: absolute;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 15px;
+    cursor: pointer;
+    transition: border-color 0.16s, transform 0.16s, box-shadow 0.16s, opacity 0.18s;
+    user-select: none;
+  }
+  .node:hover {
+    border-color: var(--mid-gray);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(20, 20, 19, 0.06);
+  }
+  .node.selected {
+    border-color: var(--accent, var(--orange));
+    box-shadow: 0 0 0 3px var(--accent-soft, var(--orange-soft)), 0 8px 22px rgba(20, 20, 19, 0.07);
+    z-index: 5;
+  }
+  .node.dim { opacity: 0.3; }
+
+  .node-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .step-num {
+    font-family: var(--font-heading);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent, var(--orange));
+    background: var(--accent-soft, var(--orange-soft));
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .node-title {
+    font-family: var(--font-heading);
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--dark);
+    line-height: 1.3;
+  }
+  .node-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.45;
+  }
+
+  .node.compact {
+    padding: 10px 13px;
+    border-radius: 11px;
+    background: #fcfbf8;
+  }
+  .node.compact .node-title { font-size: 13px; font-weight: 600; }
+  .node.compact .node-sub { font-size: 11.5px; margin-top: 2px; }
+
+  .port {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--accent, var(--mid-gray));
+    pointer-events: none;
+  }
+  .port-l { left: -5px; top: 50%; transform: translateY(-50%); }
+  .port-r { right: -5px; top: 50%; transform: translateY(-50%); }
+  .port-t { top: -5px; left: 50%; transform: translateX(-50%); }
+  .port-b { bottom: -5px; left: 50%; transform: translateX(-50%); }
+
+  .col-heading {
+    position: absolute;
+    font-family: var(--font-heading);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.2px;
+  }
+
+  .detail-panel {
+    background: var(--surface);
+    border: 1px solid var(--light-gray);
+    border-radius: 20px;
+    padding: 24px;
+    position: sticky;
+    top: 24px;
+  }
+  .detail-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+  .detail-panel h2 {
+    font-family: var(--font-heading);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--dark);
+    line-height: 1.3;
+  }
+  .detail-id {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    margin-bottom: 16px;
+  }
+  .detail-desc {
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.7;
+    color: #363531;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--light-gray);
+  }
+  .detail-group {
+    margin-top: 16px;
+  }
+  .detail-group h3 {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .pill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pill {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    padding: 4px 9px;
+    border-radius: 7px;
+    background: var(--subtle);
+    border: 1px solid var(--light-gray);
+    color: var(--dark);
+  }
+  .rel-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    text-align: left;
+    padding: 8px 11px;
+    margin-bottom: 6px;
+    border-radius: 10px;
+    border: 1px solid var(--light-gray);
+    background: var(--light);
+    color: var(--dark);
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .rel-btn:hover { border-color: var(--orange); }
+  .rel-btn span { color: var(--muted); font-size: 11.5px; }
+
+  .detail-path {
+    margin-top: 16px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--subtle);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    word-break: break-all;
+  }
+
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  @media (max-width: 780px) {
+    .overview-grid { grid-template-columns: 1fr; }
+  }
+  .ov-group {
+    background: var(--surface);
+    border: 1px solid var(--light-gray);
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .ov-group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--light-gray);
+  }
+  .ov-group-title {
+    font-family: var(--font-heading);
+    font-size: 14.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ov-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .ov-chip {
+    padding: 6px 11px;
+    border-radius: 9px;
+    background: var(--light);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--dark);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .ov-chip:hover { border-color: var(--orange); background: var(--surface); }
+  .ov-chip.selected {
+    background: var(--orange-soft);
+    border-color: var(--orange);
+    color: var(--dark);
+    font-weight: 600;
+  }
+  .ov-chip.dim { opacity: 0.25; }
+
+  footer {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 820px) {
+    footer { grid-template-columns: 1fr; }
+  }
+  .foot-card {
+    background: var(--surface);
+    border: 1px solid var(--light-gray);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .foot-card h4 {
+    font-family: var(--font-heading);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--dark);
+  }
+  .foot-card p {
+    font-family: var(--font-body);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .foot-card code {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    background: var(--subtle);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--dark);
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <header>
+    <div class="title-block">
+      <a class="back-hub" href="../../index.html">← 返回项目总览</a>
+      <h1>Finance News Studio</h1>
+      <p>电影级财经新闻短片全自动生产线 — 从一份 episode.json 生成 1080p60 五幕成片与 5×5 质检图</p>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-view="pipeline">六步生产主线 <span class="count">12</span></button>
+      <button class="tab" data-view="five-acts">五幕视觉与帧锁 <span class="count">11</span></button>
+      <button class="tab" data-view="all">全部总览 <span class="count">23</span></button>
+    </nav>
+  </header>
+
+  <div class="view-bar">
+    <div class="view-intro" id="view-intro"></div>
+    <div style="display:flex; align-items:center; gap:18px; flex-wrap:wrap;">
+      <div class="legend" id="legend"></div>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search" type="text" placeholder="搜索模块、脚本或幕次…" />
+      </div>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <div class="canvas-card" id="canvas-card"></div>
+    <aside class="detail-panel" id="detail-panel"></aside>
+  </div>
+
+  <footer>
+    <div class="foot-card">
+      <h4>先音频后画面 · 唯一时间轴</h4>
+      <p>所有旁白与英文新闻原声先合成并经 <code>-16 LUFS</code> 压平，导出唯一 <code>out/timeline.json</code> 锁死五幕与 12 段起止帧号，彻底杜绝音画漂移。</p>
+    </div>
+    <div class="foot-card">
+      <h4>零方块字与硬件极速直剪</h4>
+      <p>图文卡与圆角字幕胶囊强制 <code>Songti.ttc</code> + <code>Hiragino Sans GB.ttc</code> 渲染透明 PNG；自动探测 <code>h264_videotoolbox</code> 硬件加速并回退 <code>libx264</code>。</p>
+    </div>
+    <div class="foot-card">
+      <h4>一条命令与缓存清理</h4>
+      <p>执行 <code>./run.sh episodes/&lt;slug&gt;/episode.json</code> 一键出片；默认完成后自动清理 <code>.tmp/</code>，调试可加 <code>--keep-tmp --skip-media</code>。</p>
+    </div>
+  </footer>
+</div>
+
+<script>
+const NODES = {
+  // === 1. 六步全自动生产主线 (12) ===
+  'episode-config': {
+    title: '选题配置 episode.json', group: '输入与 CLI', accent: 'orange', badge: '唯一输入',
+    short: '文案、数据卡、B-roll 与价格曲线',
+    desc: '驱动整条生产线的声明式 JSON 配置：定义五幕文案、报刊头版与对比卡数据、B-roll 检索词、英文新闻原声切片链接、价格断崖点位与输出片名（参考 episodes/_template/ 与 01-seed-audio-tts/）。',
+    scripts: ['episodes/_template/episode.json', 'episodes/01-seed-audio-tts/episode.json'],
+    outputs: ['全片数据驱动契约'],
+    path: 'finance-news-studio/episodes/_template/episode.json'
+  },
+  'cli-runner': {
+    title: '一键启动与总控 CLI', group: '输入与 CLI', accent: 'blue', badge: 'uv 自动环境',
+    short: 'run.sh + src/pipeline.py 调度',
+    desc: 'run.sh 自动用 uv 建虚拟环境并调用 src/pipeline.py 顺序执行 6 个步骤；支持 --tts-provider、--skip-media、--keep-tmp 参数，并在结束时按需清理 .tmp/ 缓存。',
+    scripts: ['./run.sh <episode.json>', 'src/pipeline.py'],
+    outputs: ['全链路编排执行'],
+    path: 'finance-news-studio/src/pipeline.py'
+  },
+  'step1-tts': {
+    title: 'Step 1 克隆音色旁白', group: '音视频管线', accent: 'orange', badge: 'MiniMax HD',
+    short: 'speech-2.8-hd + yaoyao_voice_01',
+    desc: '调用 MiniMax 克隆音色 API（默认 speech-2.8-hd，48kHz），自动按中文防误读规则生成全片旁白 WAV，支持读取本地 .env 或自动回退复用 motion-video-studio/.env。',
+    scripts: ['src/tts_minimax.py (generate_narration)'],
+    outputs: ['.tmp/tts/*.wav', 'tts_manifest'],
+    path: 'finance-news-studio/src/tts_minimax.py'
+  },
+  'edge-fallback': {
+    title: 'Edge-TTS 备用通道', group: '输入与 CLI', accent: 'blue', badge: '降级备选',
+    short: '--tts-provider edge 无密匙试跑',
+    desc: '当未配置 MINIMAX_API_KEY 或需要快速低成本试跑脚本节奏时，通过 --tts-provider edge 一键切换至 Edge-TTS 输出同规格 48kHz 旁白音轨。',
+    scripts: ['--tts-provider edge'],
+    outputs: ['备用 48kHz 旁白 WAV'],
+    path: 'finance-news-studio/src/tts_minimax.py'
+  },
+  'step2-media': {
+    title: 'Step 2 并发抓取实拍', group: '音视频管线', accent: 'orange', badge: 'yt-dlp 并发',
+    short: '1080p 无水印 B-roll 与英文原声',
+    desc: '通过 yt-dlp 并发按 URL / youtube_id / 搜索词精准截取 1080p 无水印 B-roll 片段（--download-sections + --force-keyframes-at-cuts）以及第 4 幕英文新闻原声切片。',
+    scripts: ['src/fetch_media.py (fetch_all_media)'],
+    outputs: ['.tmp/broll/*.mp4', '.tmp/media_manifest.json'],
+    path: 'finance-news-studio/src/fetch_media.py'
+  },
+  'media-cache': {
+    title: 'B-roll 缓存复用开关', group: '输入与 CLI', accent: 'blue', badge: '快速迭代',
+    short: '--keep-tmp + --skip-media 秒级重剪',
+    desc: '改文案或重配音时搭配 --keep-tmp 与 --skip-media，直接复用已落盘的 .tmp/media_manifest.json 与本地 MP4 切片，跳过重复下载。',
+    scripts: ['--keep-tmp --skip-media'],
+    outputs: ['跳过下载的秒级迭代'],
+    path: 'finance-news-studio/src/pipeline.py'
+  },
+  'step3-audio': {
+    title: 'Step 3 混音与时间轴锁死', group: '音视频管线', accent: 'orange', badge: '-16 LUFS',
+    short: '120BPM 鼓点合成、闪避与响度压平',
+    desc: '纯 NumPy 合成五幕 120 BPM 鼓点 BGM（Kick/Snare）与碎屏转场 SFX，与中文旁白、英文新闻原声执行人声闪避混音及 -16 LUFS loudnorm，输出唯一锁定时间轴。',
+    scripts: ['src/audio_master.py (build_audio_and_timeline)'],
+    outputs: ['.tmp/master_audio.wav', 'out/timeline.json'],
+    path: 'finance-news-studio/src/audio_master.py'
+  },
+  'timeline-lock': {
+    title: '唯一真相源 timeline.json', group: '交付与质检', accent: 'green', badge: '帧级锁定',
+    short: '锁死五幕区间与每句字幕时间戳',
+    desc: '由音频真实时长反向推算并落盘的唯一时间轴契约：记录每一幕起止秒数、碎屏区间与全部字幕胶囊的精确入出点，供 Step 4 与 Step 5 严格对齐。',
+    scripts: ['out/timeline.json'],
+    outputs: ['0 漂移帧级时间轴'],
+    path: 'seed_audio_tts_news/timeline.json'
+  },
+  'step4-render': {
+    title: 'Step 4 图层与 60fps 动效', group: '音视频管线', accent: 'orange', badge: 'Pillow + 60fps',
+    short: '静态透明 PNG + 碎屏/声波/断崖渲染',
+    desc: '数据驱动渲染五幕报刊、警报、生态落地与圆角字幕胶囊透明 PNG，仅对碎屏转场、英文原声实时声波与 60fps 价格断崖走势屏做逐帧动态渲染，兼顾电影质感与速度。',
+    scripts: ['src/render_assets.py (render_all_assets)'],
+    outputs: ['.tmp/assets/*.png', '.tmp/assets/shatter.mp4 等'],
+    path: 'finance-news-studio/src/render_assets.py'
+  },
+  'cjk-fonts': {
+    title: '零方块字中文字体锁', group: '交付与质检', accent: 'blue', badge: 'CJK 护栏',
+    short: 'Songti + Hiragino Sans GB 强制回退',
+    desc: '严禁中文走 Menlo 等纯 ASCII 字体：衬线标题强制使用 Songti.ttc，正文与胶囊强制 Hiragino Sans GB.ttc / STHeiti Medium.ttc 回退，彻底杜绝方块字（tofu）。',
+    scripts: ['font_serif() / font_sans() / font_mono_ascii()'],
+    outputs: ['100% 清晰中文渲染'],
+    path: 'finance-news-studio/src/render_assets.py'
+  },
+  'step5-compose': {
+    title: 'Step 5 12段帧锁合成与质检', group: '音视频管线', accent: 'green', badge: '1080p60 直剪',
+    short: '精确帧数拼接、压字幕与 ffprobe',
+    desc: '按 timeline.json 将五幕切为 12 个精确帧数片段（trim=end_frame），叠加调色与 PiP 画中画，压制圆角字幕胶囊并混流主音轨，最后运行 ffprobe 验收与 5×5 全景抽帧。',
+    scripts: ['src/compose_video.py (compose_final_video)'],
+    outputs: ['out/<output_name>.mp4', 'out/contact_sheet_5x5.png'],
+    path: 'finance-news-studio/src/compose_video.py'
+  },
+  'deliverables': {
+    title: '成片与 5×5 全景验收图', group: '交付与质检', accent: 'green', badge: '最终交付',
+    short: '62~68s 成片 + 25 帧一眼验收',
+    desc: '在剧集目录 out/ 下交付 1920×1080 60fps 最终成片、唯一时间轴 timeline.json 以及 5×5 全景联系表，无需逐秒拖动即可一眼排查字幕、遮挡与画面异常。',
+    scripts: ['ffmpeg tile=5x5', 'ffprobe'],
+    outputs: ['out/<name>.mp4', 'out/contact_sheet_5x5.png'],
+    path: 'seed_audio_tts_news/ByteDance_Seed_Audio_1.5_TTS_3.0_News_1080p60.mp4'
+  },
+
+  // === 2. 先扬后抑五幕视觉与 12 段帧锁 (11) ===
+  'act1-newspaper': {
+    title: '第 1 幕 · 暖象牙报刊头版', group: '五幕视觉模板', accent: 'orange', badge: '先扬 · 铺垫',
+    short: '报刊头版 + 核心跃迁卡 + 实拍 PiP',
+    desc: '暖象牙白纸纹基底（#F5EFE4）配报头红标与主副大标题，左下展示核心数据跃迁对比卡，右侧 852×480 实拍画中画（overlay=988:220）循环播放。',
+    scripts: ['_ivory_base()', '_build_act1()', '_build_pip()'],
+    outputs: ['seg01_act1.mp4'],
+    path: 'finance-news-studio/src/render_assets.py'
+  },
+  'act2a-cards': {
+    title: '第 2A 幕 · 核心能力三卡', group: '五幕视觉模板', accent: 'orange', badge: '先扬 · 展开',
+    short: '01/02/03 编号卡片 + 右侧实拍 PiP',
+    desc: '延续暖象牙报刊体系，左侧纵向排布 3 张带红底等宽编号的核心亮点卡片，右侧同步切换实拍 B-roll 画中画，建立正面预期。',
+    scripts: ['_build_act2a()', '_build_pip()'],
+    outputs: ['seg02_act2a.mp4'],
+    path: 'finance-news-studio/src/render_assets.py'
+  },
+  'act2b-compare': {
+    title: '第 2B 幕 · 指标对比与实拍', group: '五幕视觉模板', accent: 'orange', badge: '先扬 · 蓄力',
+    short: '关键性能/成本对照卡 + PiP 衔接',
+    desc: '在第 2 幕后半段切出对比指标卡片，把正向势能推至顶点，为下一毫秒的 60fps 碎屏反转制造最大情绪落差。',
+    scripts: ['_build_act2b()', '_build_pip()'],
+    outputs: ['seg03_act2b.mp4'],
+    path: 'finance-news-studio/src/render_assets.py'
+  },
+  'shatter-fx': {
+    title: '60fps 碎屏转场 + 音效', group: '五幕视觉模板', accent: 'blue', badge: '情绪反转',
+    short: '报刊玻璃碎裂直切纯黑血红',
+    desc: '将第 2B 幕定格画面逐帧渲染为 60fps 碎裂飞散动画，配合 audio_master.py 合成的碎屏冲击 SFX，完成从“报刊盛赞”到“血红警报”的硬切反转。',
+    scripts: ['render_assets.py (shatter)', 'tpad + trim=end_frame'],
+    outputs: ['seg04_shatter.mp4'],
+    path: 'finance-news-studio/src/compose_video.py'
+  },
+  'act3-alert': {
+    title: '第 3 幕 · 纯黑血红暴跌警报', group: '五幕视觉模板', accent: 'orange', badge: '急转 · 警报',
+    short: '暗红调色滤镜 + 关键暴跌数据卡',
+    desc: '对全屏实拍施加暗红警报调色滤镜（crimson eq + colorbalance），叠加纯黑血红警报横幅与核心暴跌数据节点透明 PNG 图层。',
+    scripts: ['_build_graded_overlay()', 'crimson colorgrade'],
+    outputs: ['seg05_act3a.mp4 / seg06_act3b.mp4'],
+    path: 'finance-news-studio/src/compose_video.py'
+  },
+  'act4a-broll': {
+    title: '第 4A 幕 · 鼓点实拍快切', group: '五幕视觉模板', accent: 'blue', badge: '节奏推进',
+    short: '120BPM 踩点多镜头实拍快切',
+    desc: '进入深度拆解段，按 120 BPM 鼓点节奏拼接多路 1080p 实拍 B-roll 快切，强化财经纪录片的紧迫感与信息密度。',
+    scripts: ['compose_video.py (concat 1080p60)'],
+    outputs: ['seg07_act4a.mp4'],
+    path: 'finance-news-studio/src/compose_video.py'
+  },
+  'act4b-waveform': {
+    title: '第 4B 幕 · 英文原声实时声波卡', group: '五幕视觉模板', accent: 'blue', badge: '双语引用',
+    short: '实时声波 + 自动遮盖电视台滚动条',
+    desc: '切入外媒英文新闻原声片段，底部叠加实时音频驱动声波与中英双语引述卡片，布局精准遮盖原电视台底部滚动条且绝不遮挡主播人脸。',
+    scripts: ['render_assets.py (60fps waveform)'],
+    outputs: ['seg08_act4b_news.mp4'],
+    path: 'finance-news-studio/src/render_assets.py'
+  },
+  'act4c-cliff': {
+    title: '第 4C 幕 · 动态价格断崖屏', group: '五幕视觉模板', accent: 'orange', badge: '60fps 数据屏',
+    short: '实时绘制价格断崖曲线 + 生态落地卡',
+    desc: '按 episode.json 数据点 60fps 动态绘制价格/市值断崖下跌曲线屏，并衔接地缘或产业生态落地对照卡片，用硬核数据坐实论点。',
+    scripts: ['render_assets.py (60fps cliff chart)'],
+    outputs: ['seg09_act4c_cliff.mp4 / seg10_act4d.mp4'],
+    path: 'finance-news-studio/src/render_assets.py'
+  },
+  'act5-night': {
+    title: '第 5 幕 · 夜景慢镜与金句落版', group: '五幕视觉模板', accent: 'green', badge: '收尾 · 留白',
+    short: '城市夜景 + 居中金句 + 极简黑幕',
+    desc: '情绪回落至慢镜城市夜景，屏幕中央浮现收尾金句（此段自动隐藏底部字幕避免冲突），最后淡入极简黑幕落版完成 62~68 秒闭环。',
+    scripts: ['compose_video.py (seg11/seg12)'],
+    outputs: ['seg11_act5_quote.mp4 / seg12_endcard.mp4'],
+    path: 'finance-news-studio/src/compose_video.py'
+  },
+  'subtitle-pills': {
+    title: '透明 PNG 圆角字幕胶囊', group: '交付与质检', accent: 'green', badge: '高可读字幕',
+    short: '按时间轴精准叠层，第 5 幕自动避让',
+    desc: '摒弃易乱码的 ASS/drawtext，全部旁白字幕预先渲染为抗锯齿透明 PNG 圆角胶囊，按 timeline.json 时间窗口精准叠加并在居中金句幕自动隐藏。',
+    scripts: ['render_assets.py (subtitles)', 'ffmpeg overlay=enable'],
+    outputs: ['全片高清晰中文字幕'],
+    path: 'finance-news-studio/src/compose_video.py'
+  },
+  'hw-encoder-qa': {
+    title: '硬件编码探测与 ffprobe 校验', group: '交付与质检', accent: 'green', badge: '自动加速',
+    short: 'VideoToolbox / libx264 + 规格核验',
+    desc: '启动前实测 h264_videotoolbox 硬件编码可用性（不可用则平滑回退 libx264 High Profile yuv420p），成片后自动运行 ffprobe 校验 1920×1080、60fps 与音画时长一致。',
+    scripts: ['detect_encoder()', '_enc_args()', 'ffprobe'],
+    outputs: ['高兼容 1080p60 MP4'],
+    path: 'finance-news-studio/src/compose_video.py'
+  }
+};
+
+const ACCENT_HEX = {
+  orange: { main: '#d97757', soft: 'rgba(217, 119, 87, 0.12)' },
+  blue:   { main: '#6a9bcc', soft: 'rgba(106, 155, 204, 0.14)' },
+  green:  { main: '#788c5d', soft: 'rgba(120, 140, 93, 0.14)' },
+};
+
+const VIEWS = {
+  pipeline: {
+    intro: '<strong>六步全自动生产主线</strong> — 橙色为先音频后画面的核心主干，上方挂接 CLI 参数与备用/字体护栏，下方产出唯一时间轴与成片验收包。',
+    legend: [
+      { color: '#d97757', label: '核心生产主干' },
+      { color: '#6a9bcc', label: 'CLI 参数、缓存与字体护栏' },
+      { color: '#788c5d', label: '时间轴锁定与最终交付' },
+    ],
+    width: 1146, height: 432,
+    nodes: [
+      { id: 'episode-config', x: 16,  y: 154, w: 158, ports: ['r', 't'] },
+      { id: 'step1-tts',      x: 204, y: 154, w: 158, ports: ['l', 'r', 't'] },
+      { id: 'step2-media',    x: 392, y: 154, w: 158, ports: ['l', 'r', 't'] },
+      { id: 'step3-audio',    x: 580, y: 154, w: 162, ports: ['l', 'r', 'b'] },
+      { id: 'step4-render',   x: 772, y: 154, w: 162, ports: ['l', 'r', 't'] },
+      { id: 'step5-compose',  x: 964, y: 154, w: 164, ports: ['l', 'b'] },
+
+      { id: 'cli-runner',     x: 16,  y: 14,  w: 158, compact: true, ports: ['b'] },
+      { id: 'edge-fallback',  x: 204, y: 14,  w: 158, compact: true, ports: ['b'] },
+      { id: 'media-cache',    x: 392, y: 14,  w: 158, compact: true, ports: ['b'] },
+      { id: 'cjk-fonts',      x: 772, y: 14,  w: 162, compact: true, ports: ['b'] },
+
+      { id: 'timeline-lock',  x: 580, y: 306, w: 162, compact: true, ports: ['t', 'r'] },
+      { id: 'deliverables',   x: 964, y: 306, w: 164, compact: true, ports: ['t', 'l'] },
+    ],
+    edges: [
+      { from: 'episode-config', to: 'step1-tts',     type: 'main' },
+      { from: 'step1-tts',      to: 'step2-media',   type: 'main' },
+      { from: 'step2-media',    to: 'step3-audio',   type: 'main' },
+      { from: 'step3-audio',    to: 'step4-render',  type: 'main' },
+      { from: 'step4-render',   to: 'step5-compose', type: 'main' },
+
+      { from: 'cli-runner',     to: 'episode-config', type: 'blue',   fp: 'b', tp: 't' },
+      { from: 'edge-fallback',  to: 'step1-tts',      type: 'branch', fp: 'b', tp: 't' },
+      { from: 'media-cache',    to: 'step2-media',    type: 'branch', fp: 'b', tp: 't' },
+      { from: 'cjk-fonts',      to: 'step4-render',   type: 'blue',   fp: 'b', tp: 't' },
+
+      { from: 'step3-audio',    to: 'timeline-lock',  type: 'green',  fp: 'b', tp: 't' },
+      { from: 'timeline-lock',  to: 'step4-render',   type: 'green',  fp: 'r', tp: 'l' },
+      { from: 'timeline-lock',  to: 'deliverables',   type: 'branch' },
+      { from: 'step5-compose',  to: 'deliverables',   type: 'green',  fp: 'b', tp: 't' },
+    ]
+  },
+
+  'five-acts': {
+    intro: '<strong>先扬后抑五幕视觉与 12 段帧锁</strong> — 第 1~2 幕暖象牙报刊铺垫，60fps 碎屏切入血红警报与声波/断崖屏，第 5 幕慢镜金句收尾。',
+    legend: [
+      { color: '#d97757', label: '核心图文与数据主幕' },
+      { color: '#6a9bcc', label: '碎屏转场与实拍/声波段' },
+      { color: '#788c5d', label: '收尾、字幕胶囊与硬件封装' },
+    ],
+    width: 948, height: 486,
+    headings: [
+      { text: '前半程 · 暖象牙报刊头版与碎屏反转 (Act 1 ~ 2B → Shatter)', x: 16, y: 4 },
+      { text: '后半程 · 血红警报、实拍快切与 60fps 声波/断崖屏 (Act 3 ~ 4)', x: 16, y: 162 },
+      { text: '收尾与统一压制层 · 金句落版、圆角字幕与编码验收 (Act 5 + QA)', x: 16, y: 320 },
+    ],
+    nodes: [
+      { id: 'act1-newspaper', x: 16,  y: 38,  w: 196, compact: true, ports: ['r'] },
+      { id: 'act2a-cards',    x: 244, y: 38,  w: 196, compact: true, ports: ['l', 'r'] },
+      { id: 'act2b-compare',  x: 472, y: 38,  w: 196, compact: true, ports: ['l', 'r'] },
+      { id: 'shatter-fx',     x: 700, y: 38,  w: 220, compact: true, ports: ['l', 'b'] },
+
+      { id: 'act3-alert',     x: 16,  y: 196, w: 196, compact: true, ports: ['t', 'r'] },
+      { id: 'act4a-broll',    x: 244, y: 196, w: 196, compact: true, ports: ['l', 'r'] },
+      { id: 'act4b-waveform', x: 472, y: 196, w: 204, compact: true, ports: ['l', 'r'] },
+      { id: 'act4c-cliff',    x: 708, y: 196, w: 212, compact: true, ports: ['l', 'b'] },
+
+      { id: 'act5-night',     x: 16,  y: 356, w: 260, ports: ['t', 'r'] },
+      { id: 'subtitle-pills', x: 328, y: 356, w: 260, ports: ['l', 'r'] },
+      { id: 'hw-encoder-qa',  x: 640, y: 356, w: 280, ports: ['l', 't'] },
+    ],
+    edges: [
+      { from: 'act1-newspaper', to: 'act2a-cards',    type: 'main' },
+      { from: 'act2a-cards',    to: 'act2b-compare',  type: 'main' },
+      { from: 'act2b-compare',  to: 'shatter-fx',     type: 'blue' },
+      { from: 'shatter-fx',     to: 'act3-alert',     type: 'blue',  fp: 'b', tp: 't' },
+      { from: 'act3-alert',     to: 'act4a-broll',    type: 'main' },
+      { from: 'act4a-broll',    to: 'act4b-waveform', type: 'blue' },
+      { from: 'act4b-waveform', to: 'act4c-cliff',    type: 'main' },
+      { from: 'act4c-cliff',    to: 'act5-night',     type: 'green', fp: 'b', tp: 't' },
+      { from: 'act5-night',     to: 'subtitle-pills', type: 'green' },
+      { from: 'subtitle-pills', to: 'hw-encoder-qa',  type: 'green' },
+    ]
+  }
+};
+
+const OVERVIEW_GROUPS = [
+  {
+    title: '输入配置与 CLI 参数 (4)', color: '#d97757',
+    ids: ['episode-config', 'cli-runner', 'edge-fallback', 'media-cache']
+  },
+  {
+    title: '核心音视频生产管线 (5)', color: '#6a9bcc',
+    ids: ['step1-tts', 'step2-media', 'step3-audio', 'step4-render', 'step5-compose']
+  },
+  {
+    title: '先扬后抑五幕视觉模板 (9)', color: '#d97757',
+    ids: ['act1-newspaper', 'act2a-cards', 'act2b-compare', 'shatter-fx', 'act3-alert', 'act4a-broll', 'act4b-waveform', 'act4c-cliff', 'act5-night']
+  },
+  {
+    title: '字体护栏、时间轴与质检交付 (5)', color: '#788c5d',
+    ids: ['timeline-lock', 'cjk-fonts', 'subtitle-pills', 'hw-encoder-qa', 'deliverables']
+  }
+];
+
+let state = {
+  view: 'pipeline',
+  selected: 'episode-config',
+  query: ''
+};
+
+const canvasCard = document.getElementById('canvas-card');
+const detailPanel = document.getElementById('detail-panel');
+const viewIntro = document.getElementById('view-intro');
+const legendEl = document.getElementById('legend');
+
+function render() {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === state.view));
+
+  if (state.view === 'all') {
+    viewIntro.innerHTML = '<strong>全项目 23 个核心节点总览</strong> — 覆盖输入配置、5 大 Python 核心模块、五幕视觉模板与质检封装，点击任意胶囊查看详情。';
+    legendEl.innerHTML = '';
+    renderOverview();
+  } else {
+    const cfg = VIEWS[state.view];
+    viewIntro.innerHTML = cfg.intro;
+    legendEl.innerHTML = cfg.legend.map(l => `<span class="legend-item"><span class="dot" style="background:${l.color}"></span>${l.label}</span>`).join('');
+    if (!cfg.nodes.some(n => n.id === state.selected)) {
+      state.selected = cfg.nodes[0].id;
+    }
+    renderDiagram(cfg);
+  }
+  renderDetail(state.selected);
+}
+
+function matchesQuery(id) {
+  const q = state.query.trim().toLowerCase();
+  if (!q) return true;
+  const s = NODES[id];
+  return `${id} ${s.title} ${s.short} ${s.desc} ${(s.scripts||[]).join(' ')} ${(s.outputs||[]).join(' ')}`.toLowerCase().includes(q);
+}
+
+function renderDiagram(cfg) {
+  canvasCard.innerHTML = '';
+  const wrap = document.createElement('div');
+  wrap.className = 'diagram-wrap';
+
+  const diagram = document.createElement('div');
+  diagram.className = 'diagram';
+  diagram.style.width = cfg.width + 'px';
+  diagram.style.height = cfg.height + 'px';
+
+  (cfg.headings || []).forEach(h => {
+    const el = document.createElement('div');
+    el.className = 'col-heading';
+    el.style.left = h.x + 'px';
+    el.style.top = h.y + 'px';
+    el.textContent = h.text;
+    diagram.appendChild(el);
+  });
+
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'wires');
+  diagram.appendChild(svg);
+
+  const nodeEls = {};
+  cfg.nodes.forEach(n => {
+    const s = NODES[n.id];
+    const acc = ACCENT_HEX[s.accent] || ACCENT_HEX.orange;
+    const el = document.createElement('div');
+    el.className = `node ${n.compact ? 'compact' : ''} ${state.selected === n.id ? 'selected' : ''}`;
+    if (!matchesQuery(n.id)) el.classList.add('dim');
+    el.style.left = n.x + 'px';
+    el.style.top = n.y + 'px';
+    el.style.width = n.w + 'px';
+    el.style.setProperty('--accent', acc.main);
+    el.style.setProperty('--accent-soft', acc.soft);
+
+    const portsHtml = (n.ports || []).map(p => `<span class="port port-${p}"></span>`).join('');
+    el.innerHTML = `
+      ${portsHtml}
+      <div class="node-top">
+        <span class="step-num">${s.badge}</span>
+      </div>
+      <div class="node-title">${s.title}</div>
+      <div class="node-sub">${s.short}</div>
+    `;
+    el.addEventListener('click', () => {
+      state.selected = n.id;
+      render();
+    });
+    diagram.appendChild(el);
+    nodeEls[n.id] = { cfg: n, el };
+  });
+
+  wrap.appendChild(diagram);
+  canvasCard.appendChild(wrap);
+
+  const availW = canvasCard.clientWidth - 48;
+  const scale = Math.min(1, availW / cfg.width);
+  diagram.style.transform = `scale(${scale})`;
+  wrap.style.height = Math.ceil(cfg.height * scale) + 'px';
+
+  requestAnimationFrame(() => {
+    const ns = 'http://www.w3.org/2000/svg';
+    cfg.edges.forEach(e => {
+      const a = nodeEls[e.from], b = nodeEls[e.to];
+      if (!a || !b) return;
+      const p1 = getAnchor(a, e.fp || 'r');
+      const p2 = getAnchor(b, e.tp || 'l');
+      const path = document.createElementNS(ns, 'path');
+
+      let d;
+      const fp = e.fp || 'r', tp = e.tp || 'l';
+      if ((fp === 'r' && tp === 'l') || (fp === 'l' && tp === 'r')) {
+        const dx = Math.abs(p2.x - p1.x) * 0.48;
+        const dir1 = fp === 'r' ? 1 : -1;
+        const dir2 = tp === 'l' ? -1 : 1;
+        d = `M ${p1.x} ${p1.y} C ${p1.x + dx * dir1} ${p1.y}, ${p2.x + dx * dir2} ${p2.y}, ${p2.x} ${p2.y}`;
+      } else if ((fp === 'b' && tp === 't') || (fp === 't' && tp === 'b')) {
+        const dy = Math.abs(p2.y - p1.y) * 0.48;
+        const dir1 = fp === 'b' ? 1 : -1;
+        const dir2 = tp === 't' ? -1 : 1;
+        d = `M ${p1.x} ${p1.y} C ${p1.x} ${p1.y + dy * dir1}, ${p2.x} ${p2.y + dy * dir2}, ${p2.x} ${p2.y}`;
+      } else {
+        const cx = fp === 'r' || fp === 'l' ? p2.x : p1.x;
+        const cy = fp === 'r' || fp === 'l' ? p1.y : p2.y;
+        d = `M ${p1.x} ${p1.y} Q ${cx} ${cy}, ${p2.x} ${p2.y}`;
+      }
+
+      const isRel = state.selected === e.from || state.selected === e.to;
+      path.setAttribute('d', d);
+      path.setAttribute('class', `wire wire-${e.type} ${isRel ? 'active' : ''}`);
+      svg.appendChild(path);
+    });
+  });
+}
+
+function getAnchor(item, side) {
+  const x = item.cfg.x, y = item.cfg.y;
+  const w = item.el.offsetWidth, h = item.el.offsetHeight;
+  if (side === 'l') return { x, y: y + h / 2 };
+  if (side === 'r') return { x: x + w, y: y + h / 2 };
+  if (side === 't') return { x: x + w / 2, y };
+  if (side === 'b') return { x: x + w / 2, y: y + h };
+  return { x: x + w / 2, y: y + h / 2 };
+}
+
+function renderOverview() {
+  canvasCard.innerHTML = '';
+  const grid = document.createElement('div');
+  grid.className = 'overview-grid';
+
+  OVERVIEW_GROUPS.forEach(g => {
+    const box = document.createElement('div');
+    box.className = 'ov-group';
+    box.innerHTML = `
+      <div class="ov-group-head">
+        <div class="ov-group-title"><span class="dot" style="background:${g.color}"></span>${g.title}</div>
+      </div>
+      <div class="ov-items"></div>
+    `;
+    const items = box.querySelector('.ov-items');
+    g.ids.forEach(id => {
+      const s = NODES[id];
+      const chip = document.createElement('button');
+      chip.className = `ov-chip ${state.selected === id ? 'selected' : ''} ${matchesQuery(id) ? '' : 'dim'}`;
+      chip.textContent = s.title;
+      chip.title = id;
+      chip.addEventListener('click', () => {
+        state.selected = id;
+        render();
+      });
+      items.appendChild(chip);
+    });
+    grid.appendChild(box);
+  });
+  canvasCard.appendChild(grid);
+}
+
+function renderDetail(id) {
+  const s = NODES[id];
+  if (!s) return;
+  const acc = ACCENT_HEX[s.accent] || ACCENT_HEX.orange;
+
+  let prevs = [], nexts = [];
+  if (state.view !== 'all') {
+    const edges = VIEWS[state.view].edges || [];
+    prevs = [...new Set(edges.filter(e => e.to === id).map(e => e.from))];
+    nexts = [...new Set(edges.filter(e => e.from === id).map(e => e.to))];
+  }
+
+  detailPanel.innerHTML = `
+    <div class="detail-kicker" style="background:${acc.soft}; color:${acc.main};">${s.group} · ${s.badge}</div>
+    <h2>${s.title}</h2>
+    <div class="detail-id">${id}</div>
+    <p class="detail-desc">${s.desc}</p>
+
+    <div class="detail-group">
+      <h3>核心脚本与函数</h3>
+      <div class="pill-list">${(s.scripts || []).map(x => `<span class="pill">${x}</span>`).join('')}</div>
+    </div>
+
+    <div class="detail-group">
+      <h3>主要产出</h3>
+      <div class="pill-list">${(s.outputs || []).map(x => `<span class="pill">${x}</span>`).join('')}</div>
+    </div>
+
+    ${prevs.length ? `
+      <div class="detail-group">
+        <h3>上游来自</h3>
+        ${prevs.map(pid => `<button class="rel-btn" onclick="selectNode('${pid}')"><strong>← ${NODES[pid].title}</strong><span>${pid}</span></button>`).join('')}
+      </div>
+    ` : ''}
+
+    ${nexts.length ? `
+      <div class="detail-group">
+        <h3>下游流向</h3>
+        ${nexts.map(nid => `<button class="rel-btn" onclick="selectNode('${nid}')"><strong>→ ${NODES[nid].title}</strong><span>${nid}</span></button>`).join('')}
+      </div>
+    ` : ''}
+
+    <div class="detail-path">${s.path}</div>
+  `;
+}
+
+function selectNode(id) {
+  state.selected = id;
+  render();
+}
+
+document.getElementById('tabs').addEventListener('click', e => {
+  const btn = e.target.closest('.tab');
+  if (!btn) return;
+  state.view = btn.dataset.view;
+  render();
+});
+
+document.getElementById('search').addEventListener('input', e => {
+  state.query = e.target.value;
+  render();
+});
+
+window.addEventListener('resize', () => {
+  if (state.view !== 'all') render();
+});
+
+render();
+</script>
+</body>
+</html>

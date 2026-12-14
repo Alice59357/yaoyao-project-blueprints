@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>项目蓝图</title>
+<!-- 使用方法：只改下面 BLUEPRINT 对象里的数据，页面会自动重新生成。mermaid 通过 CDN 加载。 -->
+<script>
+const BLUEPRINT = {
+isExample: false,
+name: "抖音雅思私信挖客",
+version: "v1.0",
+updated: "2026-10-16",
+owner: "<负责人>",
+goal: {
+deliverable: "从售卖雅思捷径（雅思预测/保分/押题/原题重现/换题结束）的抖音视频与图文评论区中，找出真实学生潜客，写入飞书表供员工私信",
+success: ["飞书表包含：账号链接、视频链接、客户评论内容、私信建议", "飞书表含人工反馈列：能不能要、有什么问题", "同行号、托号、无法私信的号被剔除，不进入客户清单"],
+scale: "每日运行，频次待定"
+},
+inputs: [
+{name:"样本作品（4 个）", desc:"正样本：3 个图文（/note/）+ 1 个视频；同行引流帖，话术如 换题结束、原题重现90%、小范围预测、考试直接默写；话题 #雅思预测 #雅思考试 #雅思口语", source:"https://www.douyin.com/video/7696495502602792650 、 https://www.douyin.com/video/7696742285354520704 、 https://www.douyin.com/video/7697097244210589647 、 https://www.douyin.com/video/7629689649485620602"},
+{name:"关键词清单", desc:"抖音搜索用关键词（雅思预测/保分/押题/原题重现/换题结束 等），待打磨", source:"共享资源：关键词清单"},
+{name:"飞书表", desc:"客户清单落地表，含人工反馈列 能不能要 / 有什么问题", source:"共享资源：飞书多维表格（连接器待配置）"},
+{name:"评论区规律", desc:"学生回复考试日期（如“求10.23”）或口令（如“789”），作者私信发资料；真实潜客=按日期或口令求资料的学生。已见托号：与作者同 IP 属地的多个账号在两个作品下发相同评论，另有假好评", source:"由 4 个样本作品学习所得"}
+],
+mermaid: `flowchart LR
+K[(关键词清单)]:::res -.-> N1
+S[(样本作品)]:::res -.-> N1
+N1[N1 找视频/图文]:::collab --> N2[N2 采集评论]:::ai
+N2 --> N3[N3 筛有质量评论]:::collab
+N3 --> R1{R1 与作者同IP属地?}:::collab
+R1 -- 是：同行 --> X[剔除记录]:::res
+R1 -- 否 --> R2{R2 晒分/求拼/引流?}:::collab
+R2 -- 是：同行 --> X
+R2 -- 否 --> R3{R3 私密/不可私信?}:::collab
+R3 -- 是：无效 --> X
+R3 -- 否 --> N5[N5 生成私信建议]:::collab
+N5 --> N6[N6 写入飞书]:::ai
+F[(飞书表)]:::res -.-> N6
+N6 --> G1{G1 人工私信 + 填反馈}:::gate
+G1 -.-> F
+classDef ai fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
+classDef collab fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:2px
+classDef human fill:#ffedd5,stroke:#ea580c,color:#7c2d12,stroke-width:2px
+classDef gate fill:#fef9c3,stroke:#ca8a04,color:#713f12,stroke-width:2px
+classDef res fill:#f1f5f9,stroke:#64748b,color:#334155,stroke-dasharray:4 3`,
+nodes: [
+{id:"N1", name:"找视频/图文", role:"collab", input:"关键词清单、样本作品", output:"01-视频清单.csv", deps:"—", parallel:"否", status:"待跑通",
+what:"在抖音按关键词搜索（含图文），筛出近期、带捷径话术的作品。", detail:"需要一起打磨：关键词清单、时间窗口、抖音登录与反爬都需与用户确认；用户给的 4 个链接作为正样本。", accept:"清单中作品均为近期同行引流帖，覆盖视频与图文；4 个样本能被找回或同类命中", branch:"—", skill:"douyin-ielts-video-scout", log:"—"},
+{id:"N2", name:"采集评论", role:"ai", input:"01-视频清单.csv", output:"02-评论原始.csv", deps:"N1", parallel:"多个作品可并行采集", status:"待跑通",
+what:"采集评论：评论者昵称、主页链接、评论内容、IP 属地、时间、作者是否点赞。", detail:"AI可自己做：规则明确；但需要已登录的浏览器，速度较慢。", accept:"每条评论字段齐全；主页链接可打开", branch:"—", skill:"douyin-comment-collect", log:"—"},
+{id:"N3", name:"筛有质量评论", role:"collab", input:"02-评论原始.csv", output:"03-有质量评论.csv", deps:"N2", parallel:"否", status:"待跑通",
+what:"保留按考试日期求资料（如“求10.23”）、发口令（如“789”）、询问资料的评论。", detail:"需要一起打磨：判定边界要用真实样本与用户逐条校准。", accept:"用户抽查样本，判定与用户一致", branch:"—", skill:"ielts-lead-quality-filter", log:"—"},
+{id:"N4", name:"剔除同行与无效号（R1→R2→R3 依次执行）", role:"collab", input:"03-有质量评论.csv", output:"04-剔除记录.csv、候选客户", deps:"N3", parallel:"否（子规则按顺序）", status:"待跑通",
+what:"R1 评论者 IP 属地 == 作者 IP 属地 → 同行；R2 晒成绩截图 / 求拼资料 / 明显引流 → 同行；R3 私密账号 / 无法私信 → 无效。", detail:"R1 AI可自己做（注意仅为属地级别，非精确 IP）；R2 需要一起打磨（需读图与判断）；R3 需要一起打磨（须登录逐个打开主页，较慢）。", accept:"每条剔除记录写明命中规则与理由；用户抽查无误杀", branch:"命中任一规则 → 写入 04-剔除记录.csv；全部通过 → N5", skill:"ielts-peer-filter", log:"—"},
+{id:"N5", name:"生成私信建议", role:"collab", input:"候选客户", output:"05-客户清单.csv（含私信建议）", deps:"N4", parallel:"否", status:"待跑通",
+what:"按每位潜客的评论内容与考试日期，生成私信开场白。", detail:"需要一起打磨：语气与合规表述需与用户确定。", accept:"每位客户一条个性化开场白，用户认可语气与合规", branch:"—", skill:"ielts-dm-suggest", log:"—"},
+{id:"N6", name:"写入飞书", role:"ai", input:"05-客户清单.csv", output:"飞书表新增行、本轮摘要.md", deps:"N5", parallel:"否", status:"待跑通",
+what:"按 主页链接 + 视频链接 去重后写入飞书表。", detail:"AI可自己做：飞书连接器与表格配置好后即可独立完成。", accept:"无重复行；字段 账号链接、视频链接、客户评论内容、私信建议 齐全；不删除任何已有行", branch:"—", skill:"feishu-lead-write", log:"—"},
+{id:"G1", name:"人工私信", role:"gate", input:"飞书表", output:"飞书表反馈列：能不能要、有什么问题", deps:"N6", parallel:"否", status:"待跑通",
+what:"员工私信潜客，并填写 能不能要 / 有什么问题 反馈列。", detail:"人完成：私信一律由人发送，AI 不代发。", accept:"已私信的行均填写反馈列", branch:"反馈后续用于人工改进规则（自学习暂不纳入）", skill:"—", log:"—"}
+],
+interfaces: {
+naming: ["每轮运行目录：runs/<MMDD-HHMM>/", "接口文件固定命名：01-视频清单.csv、02-评论原始.csv、03-有质量评论.csv、04-剔除记录.csv、05-客户清单.csv（含私信建议）、本轮摘要.md", "飞书去重键：主页链接 + 视频链接"],
+tree: `runs/1016-0900/
+├── 01-视频清单.csv
+├── 02-评论原始.csv
+├── 03-有质量评论.csv
+├── 04-剔除记录.csv
+├── 05-客户清单.csv
+└── 本轮摘要.md`,
+versioning: ["每轮运行新建目录，不覆盖历史 runs", "规则/skill 改动记入决策记录"]
+},
+rules: {
+gates: ["私信一律由人发送", "飞书表结构变更需用户确认"],
+forbidden: ["抖音上只读：不点赞、不评论、不关注、不私信", "不得删除飞书表中的任何行"],
+prefs: [
+{date:"2026-10-16", text:"规模暂定：每日运行，频次待定"}
+]
+},
+decisions: [
+{date:"2026-10-16", text:"蓝图 v1.0 草拟，全部节点待跑通"},
+{date:"2026-10-16", text:"根据人工反馈自学习、自动修改 skill：暂不纳入，后续单独做"},
+{date:"2026-10-16", text:"R1 同 IP 属地仅为属地级判断，不代表精确 IP"}
+]
+};
+</script>
+<style>
+:root{--ai:#16a34a;--ai-bg:#dcfce7;--co:#2563eb;--co-bg:#dbeafe;--hu:#ea580c;--hu-bg:#ffedd5;--gate:#ca8a04;--gate-bg:#fef9c3;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;background:#f8fafc;color:var(--ink);line-height:1.65}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 24px 64px}
+header{background:linear-gradient(135deg,#1e293b,#334155);color:#fff;border-radius:16px;padding:28px 32px;position:relative}
+header h1{margin:0 0 6px;font-size:28px}
+header .meta{opacity:.8;font-size:14px}
+.ribbon{position:absolute;top:20px;right:24px;background:#f59e0b;color:#1e293b;font-weight:700;padding:4px 14px;border-radius:999px;font-size:13px}
+.progress{margin-top:18px;background:rgba(255,255,255,.15);border-radius:999px;height:12px;overflow:hidden}
+.progress>div{height:100%;background:linear-gradient(90deg,#22c55e,#3b82f6)}
+.ptext{font-size:13px;margin-top:6px;opacity:.9}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin-top:20px}
+h2{margin:0 0 14px;font-size:20px;display:flex;align-items:center;gap:10px}
+h2 .n{background:#1e293b;color:#fff;width:28px;height:28px;border-radius:8px;display:inline-grid;place-items:center;font-size:14px}
+h3{font-size:15px;margin:14px 0 6px;color:#334155}
+ul{margin:4px 0;padding-left:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.kpi{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:14px}
+.kpi b{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f1f5f9;font-weight:600}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px;font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:16px;height:16px;border-radius:4px;border:2px solid}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid}
+.r-ai{background:var(--ai-bg);color:#14532d;border-color:var(--ai)}
+.r-collab{background:var(--co-bg);color:#1e3a8a;border-color:var(--co)}
+.r-human{background:var(--hu-bg);color:#7c2d12;border-color:var(--hu)}
+.r-gate{background:var(--gate-bg);color:#713f12;border-color:var(--gate)}
+.st{display:inline-block;padding:1px 8px;border-radius:6px;font-size:12px;font-weight:600}
+.st-待跑通{background:#f1f5f9;color:#475569}.st-跑通中{background:#fef3c7;color:#92400e}.st-已跑通{background:#dbeafe;color:#1e40af}.st-已验证{background:#dcfce7;color:#166534}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.card{border:1px solid var(--line);border-left:5px solid;border-radius:10px;padding:14px 16px}
+.card.ai{border-left-color:var(--ai)}.card.collab{border-left-color:var(--co)}.card.human{border-left-color:var(--hu)}.card.gate{border-left-color:var(--gate)}
+.card h4{margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;font-size:15px}
+.card dl{margin:0;display:grid;grid-template-columns:76px 1fr;gap:3px 8px;font-size:13px}
+.card dt{color:var(--mut)}.card dd{margin:0}
+.mermaid{text-align:center;background:#fcfcfd;border-radius:10px;padding:10px}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px;font-size:13px;overflow:auto}
+.date{font-family:ui-monospace,monospace;color:#2563eb;margin-right:8px}
+@media(max-width:760px){.grid3,.cards{grid-template-columns:1fr}}
+@media print{body{background:#fff}section{break-inside:avoid}}
+</style>
+<style>
+.back-hub-bar{max-width:1200px;margin:0 auto;padding:14px 24px 0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",sans-serif}
+.back-hub{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:#6b6961;text-decoration:none;padding:6px 12px;border-radius:999px;border:1px solid rgba(20,20,19,.12);background:rgba(255,255,255,.78);backdrop-filter:blur(6px);transition:color .15s ease,border-color .15s ease,background .15s ease}
+.back-hub:hover{color:#141413;border-color:rgba(20,20,19,.28);background:#fff}
+</style>
+</head>
+<body>
+<div class="back-hub-bar"><a class="back-hub" href="../../index.html">← 返回项目总览</a></div>
+
+<div class="wrap" id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+(function(){
+const B=BLUEPRINT, $=s=>s==null?"":String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const ROLE={ai:"AI独立",collab:"人机协作",human:"人完成",gate:"审批关卡"};
+const role=r=>`<span class="tag r-${r}">${ROLE[r]||r}</span>`, st=s=>`<span class="st st-${s}">${s}</span>`;
+const li=a=>"<ul>"+a.map(x=>`<li>${$(x)}</li>`).join("")+"</ul>";
+const done=B.nodes.filter(n=>n.status==="已跑通"||n.status==="已验证").length, pct=Math.round(done/B.nodes.length*100);
+const cnt=s=>B.nodes.filter(n=>n.status===s).length;
+document.title=(B.isExample?"【示例】":"")+B.name+" · 项目蓝图";
+document.getElementById("app").innerHTML=`
+<header>${B.isExample?'<div class="ribbon">示例</div>':''}
+<h1>${$(B.name)} · 项目蓝图</h1>
+<div class="meta">版本 ${$(B.version)} · 更新于 ${$(B.updated)} · 负责人 ${$(B.owner)}</div>
+<div class="progress"><div style="width:${pct}%"></div></div>
+<div class="ptext">进度 ${pct}%（${done}/${B.nodes.length} 节点已跑通）· 已验证 ${cnt("已验证")} · 已跑通 ${cnt("已跑通")} · 跑通中 ${cnt("跑通中")} · 待跑通 ${cnt("待跑通")}</div>
+</header>
+<section><h2><span class="n">1</span>项目目标</h2><div class="grid3">
+<div class="kpi"><b>交付物</b>${$(B.goal.deliverable)}</div>
+<div class="kpi"><b>成功标准</b>${li(B.goal.success)}</div>
+<div class="kpi"><b>频率与规模</b>${$(B.goal.scale)}</div></div></section>
+<section><h2><span class="n">2</span>输入与资源</h2><table><tr><th>名称</th><th>说明</th><th>来源 / 位置</th></tr>
+${B.inputs.map(i=>`<tr><td><b>${$(i.name)}</b></td><td>${$(i.desc)}</td><td>${$(i.source)}</td></tr>`).join("")}</table></section>
+<section><h2><span class="n">3</span>流程图</h2>
+<div class="legend"><span><i class="sw" style="background:var(--ai-bg);border-color:var(--ai)"></i>AI独立</span>
+<span><i class="sw" style="background:var(--co-bg);border-color:var(--co)"></i>人机协作</span>
+<span><i class="sw" style="background:var(--hu-bg);border-color:var(--hu)"></i>人完成</span>
+<span><i class="sw" style="background:var(--gate-bg);border-color:var(--gate);transform:rotate(45deg) scale(.8)"></i>审批关卡（菱形）</span>
+<span><i class="sw" style="background:#f1f5f9;border-color:#64748b;border-style:dashed"></i>共享资源</span>
+<span>虚线箭头 = 条件分支 / 资源引用</span></div>
+<div class="mermaid">${$(B.mermaid)}</div></section>
+<section><h2><span class="n">4</span>节点清单</h2><table><tr><th>编号</th><th>节点</th><th>分工</th><th>输入</th><th>输出接口文件</th><th>依赖</th><th>可并行</th><th>状态</th></tr>
+${B.nodes.map(n=>`<tr><td>${n.id}</td><td><b>${$(n.name)}</b></td><td>${role(n.role)}</td><td>${$(n.input)}</td><td><code>${$(n.output)}</code></td><td>${$(n.deps)}</td><td>${$(n.parallel)}</td><td>${st(n.status)}</td></tr>`).join("")}</table></section>
+<section><h2><span class="n">5</span>节点详情</h2><div class="cards">
+${B.nodes.map(n=>`<div class="card ${n.role}"><h4><span>${n.id} · ${$(n.name)}</span><span>${role(n.role)} ${st(n.status)}</span></h4><dl>
+<dt>做什么</dt><dd>${$(n.what)}</dd><dt>分工细节</dt><dd>${$(n.detail)}</dd><dt>输入</dt><dd>${$(n.input)}</dd><dt>输出</dt><dd><code>${$(n.output)}</code></dd>
+<dt>验收标准</dt><dd>${$(n.accept)}</dd><dt>分支/循环</dt><dd>${$(n.branch)}</dd><dt>对应 skill</dt><dd><code>${$(n.skill)}</code></dd><dt>跑通记录</dt><dd>${$(n.log)}</dd></dl></div>`).join("")}</div></section>
+<section><h2><span class="n">6</span>接口约定</h2><h3>命名</h3>${li(B.interfaces.naming)}<h3>任务目录结构</h3><pre>${$(B.interfaces.tree)}</pre><h3>版本规则</h3>${li(B.interfaces.versioning)}</section>
+<section><h2><span class="n">7</span>全局规则</h2><h3>授权关卡</h3>${li(B.rules.gates)}<h3>禁止事项</h3>${li(B.rules.forbidden)}
+<h3>用户偏好（带日期）</h3><ul>${B.rules.prefs.map(p=>`<li><span class="date">${p.date}</span>${$(p.text)}</li>`).join("")}</ul></section>
+<section><h2><span class="n">8</span>进度与决策记录</h2><ul>${B.decisions.map(p=>`<li><span class="date">${p.date}</span>${$(p.text)}</li>`).join("")}</ul></section>`;
+if(window.mermaid){mermaid.initialize({startOnLoad:false,theme:"base",flowchart:{curve:"basis",htmlLabels:true},themeVariables:{fontFamily:"PingFang SC,Noto Sans CJK SC,sans-serif"}});mermaid.run({querySelector:".mermaid"}).then(()=>document.body.dataset.ready=1);}
+else{document.querySelector(".mermaid").outerHTML="<pre>"+$(B.mermaid)+"</pre><p>（mermaid 未加载，显示源码）</p>";document.body.dataset.ready=1;}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>瑶瑶抖音运营与动效工厂 · 项目蓝图</title>
+<style>
+  /* Anthropic Brand Guidelines Palette */
+  :root {
+    --dark: #141413;
+    --light: #faf9f5;
+    --surface: #ffffff;
+    --subtle: #f2f0e8;
+    --light-gray: #e8e6dc;
+    --border: #dfdcd0;
+    --mid-gray: #b0aea5;
+    --muted: #6b6961;
+
+    --orange: #d97757;
+    --orange-soft: rgba(217, 119, 87, 0.11);
+    --blue: #6a9bcc;
+    --blue-soft: rgba(106, 155, 204, 0.12);
+    --green: #788c5d;
+    --green-soft: rgba(120, 140, 93, 0.12);
+
+    --font-heading: "Poppins", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", Arial, sans-serif;
+    --font-body: "Lora", "Songti SC", "STSong", Georgia, "PingFang SC", serif;
+    --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--light);
+    color: var(--dark);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 40px 32px 64px;
+  }
+
+  .back-hub {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 5px 12px;
+    margin-bottom: 12px;
+    border-radius: 999px;
+    background: var(--subtle);
+    border: 1px solid var(--light-gray);
+    transition: all 0.15s ease;
+  }
+  .back-hub:hover {
+    color: var(--dark);
+    border-color: var(--orange);
+    background: var(--surface);
+  }
+
+  header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--light-gray);
+  }
+  .title-block h1 {
+    font-family: var(--font-heading);
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.4px;
+    color: var(--dark);
+    line-height: 1.2;
+  }
+  .title-block p {
+    font-family: var(--font-body);
+    font-size: 15px;
+    color: var(--muted);
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+
+  .tabs {
+    display: inline-flex;
+    background: var(--subtle);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--light-gray);
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-ui);
+    font-size: 13.5px;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .tab:hover { color: var(--dark); }
+  .tab.active {
+    background: var(--surface);
+    color: var(--dark);
+    box-shadow: 0 1px 3px rgba(20, 20, 19, 0.08);
+  }
+  .tab .count {
+    font-size: 11.5px;
+    color: var(--mid-gray);
+    font-weight: 500;
+  }
+  .tab.active .count { color: var(--orange); }
+
+  .view-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 24px 0 20px;
+  }
+  .view-intro {
+    font-family: var(--font-body);
+    font-size: 14.5px;
+    color: var(--muted);
+  }
+  .view-intro strong { color: var(--dark); font-weight: 600; }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 7px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  .search-wrap {
+    position: relative;
+    width: 240px;
+  }
+  .search-wrap input {
+    width: 100%;
+    padding: 8px 12px 8px 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--dark);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-wrap input:focus { border-color: var(--orange); }
+  .search-wrap svg {
+    position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    width: 14px; height: 14px; color: var(--mid-gray); pointer-events: none;
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 1fr 330px;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 1024px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+
+  .canvas-card {
+    background: var(--subtle);
+    border: 1px solid var(--light-gray);
+    border-radius: 20px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .diagram-wrap {
+    position: relative;
+    width: 100%;
+  }
+  .diagram {
+    position: relative;
+    transform-origin: top left;
+  }
+
+  svg.wires {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .wire {
+    fill: none;
+    stroke: var(--mid-gray);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    transition: stroke 0.18s, stroke-width 0.18s, opacity 0.18s;
+  }
+  .wire-main { stroke: var(--orange); stroke-width: 2.2; }
+  .wire-branch { stroke: #c2bfb4; stroke-dasharray: 5 5; stroke-width: 1.6; }
+  .wire-blue { stroke: var(--blue); stroke-width: 1.8; }
+  .wire-green { stroke: var(--green); stroke-width: 1.8; }
+  .wire.dim { opacity: 0.2; }
+  .wire.active { stroke-width: 2.8; opacity: 1; }
+
+  .node {
+    position: absolute;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 15px;
+    cursor: pointer;
+    transition: border-color 0.16s, transform 0.16s, box-shadow 0.16s, opacity 0.18s;
+    user-select: none;
+  }
+  .node:hover {
+    border-color: var(--mid-gray);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(20, 20, 19, 0.06);
+  }
+  .node.selected {
+    border-color: var(--accent, var(--orange));
+    box-shadow: 0 0 0 3px var(--accent-soft, var(--orange-soft)), 0 8px 22px rgba(20, 20, 19, 0.07);
+    z-index: 5;
+  }
+  .node.dim { opacity: 0.3; }
+
+  .node-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .step-num {
+    font-family: var(--font-heading);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent, var(--orange));
+    background: var(--accent-soft, var(--orange-soft));
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .node-title {
+    font-family: var(--font-heading);
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--dark);
+    line-height: 1.3;
+  }
+  .node-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.45;
+  }
+
+  .node.compact {
+    padding: 10px 13px;
+    border-radius: 11px;
+    background: #fcfbf8;
+  }
+  .node.compact .node-title { font-size: 13px; font-weight: 600; }
+  .node.compact .node-sub { font-size: 11.5px; margin-top: 2px; }
+
+  .port {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--accent, var(--mid-gray));
+    pointer-events: none;
+  }
+  .port-l { left: -5px; top: 50%; transform: translateY(-50%); }
+  .port-r { right: -5px; top: 50%; transform: translateY(-50%); }
+  .port-t { top: -5px; left: 50%; transform: translateX(-50%); }
+  .port-b { bottom: -5px; left: 50%; transform: translateX(-50%); }
+
+  .col-heading {
+    position: absolute;
+    font-family: var(--font-heading);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.2px;
+  }
+
+  .detail-panel {
+    background: var(--surface);
+    border: 1px solid var(--light-gray);
+    border-radius: 20px;
+    padding: 24px;
+    position: sticky;
+    top: 24px;
+  }
+  .detail-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+  .detail-panel h2 {
+    font-family: var(--font-heading);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--dark);
+    line-height: 1.3;
+  }
+  .detail-id {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    margin-bottom: 16px;
+  }
+  .detail-desc {
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.7;
+    color: #363531;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--light-gray);
+  }
+  .detail-group {
+    margin-top: 16px;
+  }
+  .detail-group h3 {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .pill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pill {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    padding: 4px 9px;
+    border-radius: 7px;
+    background: var(--subtle);
+    border: 1px solid var(--light-gray);
+    color: var(--dark);
+  }
+  .rel-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    text-align: left;
+    padding: 8px 11px;
+    margin-bottom: 6px;
+    border-radius: 10px;
+    border: 1px solid var(--light-gray);
+    background: var(--light);
+    color: var(--dark);
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .rel-btn:hover { border-color: var(--orange); }
+  .rel-btn span { color: var(--muted); font-size: 11.5px; }
+
+  .detail-path {
+    margin-top: 16px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--subtle);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    word-break: break-all;
+  }
+
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  @media (max-width: 780px) {
+    .overview-grid { grid-template-columns: 1fr; }
+  }
+  .ov-group {
+    background: var(--surface);
+    border: 1px solid var(--light-gray);
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .ov-group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--light-gray);
+  }
+  .ov-group-title {
+    font-family: var(--font-heading);
+    font-size: 14.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ov-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .ov-chip {
+    padding: 6px 11px;
+    border-radius: 9px;
+    background: var(--light);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--dark);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .ov-chip:hover { border-color: var(--orange); background: var(--surface); }
+  .ov-chip.selected {
+    background: var(--orange-soft);
+    border-color: var(--orange);
+    color: var(--dark);
+    font-weight: 600;
+  }
+  .ov-chip.dim { opacity: 0.25; }
+
+  footer {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 820px) {
+    footer { grid-template-columns: 1fr; }
+  }
+  .foot-card {
+    background: var(--surface);
+    border: 1px solid var(--light-gray);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .foot-card h4 {
+    font-family: var(--font-heading);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--dark);
+  }
+  .foot-card p {
+    font-family: var(--font-body);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .foot-card code {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    background: var(--subtle);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--dark);
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <header>
+    <div class="title-block">
+      <a class="back-hub" href="../../index.html">← 返回项目总览</a>
+      <h1>瑶瑶抖音运营与动效工厂</h1>
+      <p>覆盖账号日常运营、CLI 近 3 月数据分析包、近一年 Top10 爆款拆解与 Remotion 16:9 动效工厂（20 个节点）</p>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-view="ops">运营与数据分析 <span class="count">7</span></button>
+      <button class="tab" data-view="remotion">Remotion 动效工厂 <span class="count">10</span></button>
+      <button class="tab" data-view="viral">爆款反哺闭环 <span class="count">6</span></button>
+      <button class="tab" data-view="all">全部总览 <span class="count">20</span></button>
+    </nav>
+  </header>
+
+  <div class="view-bar">
+    <div class="view-intro" id="view-intro"></div>
+    <div style="display:flex; align-items:center; gap:18px; flex-wrap:wrap;">
+      <div class="legend" id="legend"></div>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search" type="text" placeholder="搜索模块、脚本或模板…" />
+      </div>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <div class="canvas-card" id="canvas-card"></div>
+    <aside class="detail-panel" id="detail-panel"></aside>
+  </div>
+
+  <footer>
+    <div class="foot-card">
+      <h4>账号与 CLI 能力边界</h4>
+      <p>服务账号 <code>瑶瑶（多agent版）</code>，基于官方 <code>douyin-open-cli v1.0.12</code>。当前可用 <code>auth / video / user / self</code> 9 条命令，返回点赞/评论/收藏/转发 4 项互动指标（暂不含播放量）。</p>
+    </div>
+    <div class="foot-card">
+      <h4>评论互动红线与接口变更</h4>
+      <p>回复坚持瑶瑶本人短句幽默口吻、绝不编造价格渠道，跳过卖号引流与召唤 <code>@豆包</code> 评论。2026-12-05 起 <code>comment / avatar</code> 接口下线，后续需改走创作者中心网页端路径。</p>
+    </div>
+    <div class="foot-card">
+      <h4>Remotion 动效渲染规范</h4>
+      <p>统一 <code>1920×1080 @ 30fps</code>，支持 <code>cream</code>（瑞士杂志风）与 <code>dark</code>（碳黑研报风）一键切换；通过 <code>--props=./props.json</code> 实现 Agent 自动化数据驱动出片。</p>
+    </div>
+  </footer>
+</div>
+
+<script>
+const NODES = {
+  // === 1. 运营与 CLI 数据分析 (7) ===
+  'douyin-open-cli': {
+    title: '抖音开放 CLI', group: '运营与数据底座', accent: 'orange', badge: 'v1.0.12 底座',
+    short: '扫码授权、作品列表、口播文本与收藏查询',
+    desc: '官方本地命令行工具（OpenID: _000arEI-tBUBQ8LsCSFD3SQon0vqQU9M3ky），内置 9 条可用命令：auth 扫码管理、video list/text/parse 作品与口播文本提取、user favorites 收藏查询与 self update。',
+    scripts: ['douyin-open-cli auth login', 'douyin-open-cli video list', 'douyin-open-cli video text', 'douyin-open-cli user favorites'],
+    outputs: ['本地系统钥匙串凭据', '作品互动与口播 JSON'],
+    path: '/Users/chenyao/.local/bin/douyin-open-cli'
+  },
+  'cli-analytics-kit': {
+    title: '近 3 月数据分析包', group: '运营与数据底座', accent: 'orange', badge: '开箱即用',
+    short: 'macOS / Windows 双击扫码 3 步出报告',
+    desc: '面向创作者的纯本地零隐私泄露工具包：内置 Apple Silicon 版 CLI（其他平台自动从官方 CDN 拉取），双击即可完成扫码授权并串联全量数据抓取，支持 --days / --text-limit 自定义。',
+    scripts: ['一键运行_macOS.command', '一键运行_Windows.bat', 'run.sh'],
+    outputs: ['自动唤起本地分析流水线'],
+    path: '01_个人IP与内容/抖音/douyin-cli-analytics-kit/README.md'
+  },
+  'douyin-3m-analyzer': {
+    title: '多维度分析引擎', group: '运营与数据底座', accent: 'orange', badge: '纯标准库 Python',
+    short: '全量分页扒取 + TOP15 口播 + 收藏偏好',
+    desc: '零第三方依赖的 Python 分析脚本，串联 auth + video list + video text + user favorites：统计月度趋势、黄金发稿时段、标题长度分段、高频话题效果及对标创作者收藏偏好。',
+    scripts: ['scripts/douyin_3m_analyzer.py'],
+    outputs: ['KPI 指标矩阵', '自动运营优化建议'],
+    path: '01_个人IP与内容/抖音/douyin-cli-analytics-kit/scripts/douyin_3m_analyzer.py'
+  },
+  'analytics-outputs': {
+    title: '五类本地分析产物', group: '运营与数据底座', accent: 'green', badge: '一键落盘',
+    short: 'HTML 可视化报告 + MD + 双 CSV + JSON',
+    desc: '每次运行在 output/report_时间戳/ 下生成 5 份互补产物：浏览器直开的可视化 HTML、适合飞书/Notion 的 Markdown、UTF-8 BOM 不乱码的作品与收藏 Excel 明细，以及供 AI 复盘的 raw_data.json。',
+    scripts: ['分析报告.html', '分析报告.md', '作品明细_近3个月.csv', '收藏明细_近3个月.csv'],
+    outputs: ['output/report_<ts>/raw_data.json'],
+    path: '01_个人IP与内容/抖音/douyin-cli-analytics-kit/output/'
+  },
+  'top10-teardown': {
+    title: '近一年 Top10 爆款拆解', group: '爆款方法论', accent: 'green', badge: '128 条实测',
+    short: '跨年全量排序 + 逐字稿校对 + 3 大爆款母版',
+    desc: '统计 2025-12 至 2026-12 共 128 条作品（121 视频 + 7 图文），交叉核验总互动与点赞前十完全一致；剔除 TOP4 投流广告后，提炼高转发/高收藏/高评论规律与 3 套可复用口播母版。',
+    scripts: ['近一年抖音Top10爆款内容与拆解报告.md'],
+    outputs: ['data/top10_videos_202512_202612.json', 'yaoyao-koubo 母版库'],
+    path: '/Users/chenyao/Desktop/抖音/近一年抖音Top10爆款内容与拆解报告.md'
+  },
+  'comment-ops-pipeline': {
+    title: '评论拉取与过滤规则', group: '评论互动（历史归档）', accent: 'blue', badge: 'API 已下线',
+    short: '多线程拉取近期评论 + 4 类垃圾评论过滤',
+    desc: '并发扫描近期有评论作品、排除自评与已回复记录，按 AGENTS.md 过滤卖号/代充/引流及纯 @豆包 评论。注：2026-12-05 起官方下线 comment list（err_no=28001056），后续改走网页端。',
+    scripts: ['scripts/fetch_recent_comments.py', 'AGENTS.md'],
+    outputs: ['data/recent_7d_comments.json', 'logs/2026-12-04-comment-drafts.md'],
+    path: '01_个人IP与内容/抖音/scripts/fetch_recent_comments.py'
+  },
+  'avatar-batch-reply': {
+    title: 'AI 分身批量回复', group: '评论互动（历史归档）', accent: 'blue', badge: '曾回复 66 条',
+    short: '带幂等状态记录的分身评论回写脚本',
+    desc: '曾基于 v1.0.10 的 avatar comment create 开通 comment/format/im_doppe_single_chat 场景并成功批量回复 66 条评论，内置延时防风控与断点状态落盘；v1.0.12 已移除 avatar 命令。',
+    scripts: ['scripts/reply_comments_avatar.py'],
+    outputs: ['data/replied_state_2026-12-04.json', 'data/replied_comments_history.json'],
+    path: '01_个人IP与内容/抖音/scripts/reply_comments_avatar.py'
+  },
+
+  // === 2. 爆款反哺三大母版 (3) ===
+  'viral-template-1': {
+    title: '母版一：反差算账+认知判断', group: '爆款方法论', accent: 'orange', badge: '高评高藏',
+    short: '具体数字对比 + 私人切片 + 划清伪命题',
+    desc: '代表作 TOP2（为 Claude 花 1400 vs 豆包 68，3.27 万互动 / 2,614 评）、TOP3（工作流不用再学了，藏赞比 81.9%）、TOP7（三层退步阶梯）与 TOP9（舍得给 AI 花钱），直入判断不铺垫。',
+    scripts: ['价格/ROI 数字冲击', '商业判断 → 真账切片'],
+    outputs: ['长口播深度认知脚本'],
+    path: '/Users/chenyao/Desktop/抖音/近一年抖音Top10爆款内容与拆解报告.md'
+  },
+  'viral-template-2': {
+    title: '母版二：一手实测+优缺点摊牌', group: '爆款方法论', accent: 'blue', badge: '藏赞比 98.8%',
+    short: '演示真实任务 + 讲透翻车点 + 祛魅收尾',
+    desc: '代表作 TOP5（Claude Computer Use 回微信，摊牌慢/贵/识别错名三大缺点）与 TOP8（4 个 Skill 造内容生产系统，收藏 2,855 vs 点赞 2,891），公开架构取舍拉开与营销号距离。',
+    scripts: ['实测录屏 → 优缺点摊牌', '系统拆解 + 祛魅'],
+    outputs: ['高收藏工具测评/系统拆解片'],
+    path: '/Users/chenyao/Desktop/抖音/近一年抖音Top10爆款内容与拆解报告.md'
+  },
+  'viral-template-3': {
+    title: '母版三：极短暴论/现场切片', group: '爆款方法论', accent: 'green', badge: '18.1 万互动',
+    short: '50~90 字零废话切入，激发群聊疯狂转发',
+    desc: '代表作 TOP1（能不协作就不协作，181,617 总互动 / 30,674 转发）、TOP6（万字内训原片切片富矿）与 TOP10（Kimi K3 部署 3,000 万，评赞比 39.1%），适合老板/打工人一键转发。',
+    scripts: ['3 句话反常识推论', '一问一答成本悬念'],
+    outputs: ['高转发/高讨论短切片'],
+    path: '/Users/chenyao/Desktop/抖音/近一年抖音Top10爆款内容与拆解报告.md'
+  },
+
+  // === 3. Remotion 动效工厂底座与合成 (4) ===
+  'remotion-theme': {
+    title: '双主题品牌视觉规范', group: 'Remotion 动效底座', accent: 'orange', badge: 'cream / dark',
+    short: '瑞士打印杂志风（暖米白）与碳黑研报风',
+    desc: '在 theme.ts 中定义完整 BrandTheme 色板与字体体系：默认 cream（#F4F1EA 暖纸底 + #E03E1A 朱红 + 硬投影）与 dark（#131312 哑光碳黑，零霓虹），统一通道角标「瑶瑶 · 多AGENT实测」。',
+    scripts: ['src/theme.ts'],
+    outputs: ['THEMES.cream / THEMES.dark', 'FONTS / BRAND_DEFAULT'],
+    path: '01_个人IP与内容/抖音/remotion-studio/src/theme.ts'
+  },
+  'canvas-frame': {
+    title: '16:9 画布外壳组件', group: 'Remotion 动效底座', accent: 'orange', badge: '1920×1080',
+    short: '统一网格背景、安全边距、品牌页眉页脚',
+    desc: '所有 6 套动效模板共享的底层画布组件（30fps），自动注入主题色板、纸感网格线、顶部频道标签与底部声明栏，确保跨模板切入横版口播视频时风格高度一致。',
+    scripts: ['src/components/CanvasFrame.tsx', 'src/Root.tsx'],
+    outputs: ['标准化 16:9 动效画布'],
+    path: '01_个人IP与内容/抖音/remotion-studio/src/components/CanvasFrame.tsx'
+  },
+  'video-overlay-demo': {
+    title: '口播动效合成器', group: 'Remotion 动效底座', accent: 'green', badge: '画中画陪跑',
+    short: '横版口播 + 动效全屏切入 + 右下角 PiP',
+    desc: '读取 public/source.mp4 横版口播底片，按 cues 配置表（startSec / durationSec / showPip / props）在指定时间点全屏切入动效卡，同时保留右下角口播人物画中画陪跑。',
+    scripts: ['src/templates/VideoOverlayDemo.tsx', 'npm run render:demo'],
+    outputs: ['out/demo-composed.mp4 (503 frames)'],
+    path: '01_个人IP与内容/抖音/remotion-studio/src/templates/VideoOverlayDemo.tsx'
+  },
+  'remotion-render-all': {
+    title: '批量与 JSON 驱动渲染', group: 'Remotion 动效底座', accent: 'green', badge: 'Agent 自动化',
+    short: '一键渲染 6 件套或传入 --props 定向出片',
+    desc: '通过 render-all.mjs 一键批量渲染全套 6 个动效 MP4；日常 Agent 自动化只需将本次选题数据保存为 props.json，执行 npx remotion render --props=./props.json 即可无代码复用出片。',
+    scripts: ['scripts/render-all.mjs', 'npm run render:all', 'npm run dev'],
+    outputs: ['out/01~06-*.mp4', '自定义选题动效成片'],
+    path: '01_个人IP与内容/抖音/remotion-studio/scripts/render-all.mjs'
+  },
+
+  // === 4. Remotion 6 大可复用动效模板 (6) ===
+  'tpl-hook-date': {
+    title: '01 · 黄金开场冲击卡', group: 'Remotion 动效模板', accent: 'blue', badge: 'HookDateCard',
+    short: '前 5 秒打字机时间锚点 + 信息差大字冲击',
+    desc: '时长 120 帧（4 秒），用打字机日期/事件锚点迅速建立时效感，配合朱红/高对比大字抛出核心信息差，专治中长科技口播前 5 秒留存。',
+    scripts: ['src/templates/HookDateCard.tsx', 'npm run render:hook'],
+    outputs: ['out/01-hook-date-card.mp4'],
+    path: '01_个人IP与内容/抖音/remotion-studio/src/templates/HookDateCard.tsx'
+  },
+  'tpl-terminal': {
+    title: '02 · 终端命令高亮卡', group: 'Remotion 动效模板', accent: 'blue', badge: 'TerminalHighlight',
+    short: '仿 macOS 终端命令 + JSON 真实输出聚焦',
+    desc: '时长 150 帧（5 秒），还原 macOS 窗口逐字敲入 CLI 命令与 JSON 返回，自动暗化无关行并高亮关键返回字段，适合 CLI 实测与 API 证据展示。',
+    scripts: ['src/templates/TerminalHighlight.tsx', 'npm run render:terminal'],
+    outputs: ['out/02-terminal-highlight.mp4'],
+    path: '01_个人IP与内容/抖音/remotion-studio/src/templates/TerminalHighlight.tsx'
+  },
+  'tpl-timeline': {
+    title: '03 · 演进时间轴卡', group: 'Remotion 动效模板', accent: 'blue', badge: 'TimelineCard',
+    short: '行业/平台 5 节点演进轴 + 数据徽章轨道',
+    desc: '时长 165 帧（5.5 秒），用带发光轨道的 5 节点横向时间轴讲清技术代际演进（如 1.0 对话 → 2.0 工作流 → 3.0 Agent/Skill），配数据徽章强化记忆点。',
+    scripts: ['src/templates/TimelineCard.tsx', 'npm run render:timeline'],
+    outputs: ['out/03-timeline-card.mp4'],
+    path: '01_个人IP与内容/抖音/remotion-studio/src/templates/TimelineCard.tsx'
+  },
+  'tpl-compare': {
+    title: '04 · 双栏对比矩阵卡', group: 'Remotion 动效模板', accent: 'blue', badge: 'CompareMatrix',
+    short: '海内外/竞品双栏对照 + 底部核心结论条',
+    desc: '时长 165 帧（5.5 秒），左右分栏逐行展开方案/模型/价格对比（如 Claude 1400 vs 豆包 68），底部弹出高亮结论条一锤定音。',
+    scripts: ['src/templates/CompareMatrix.tsx', 'npm run render:compare'],
+    outputs: ['out/04-compare-matrix.mp4'],
+    path: '01_个人IP与内容/抖音/remotion-studio/src/templates/CompareMatrix.tsx'
+  },
+  'tpl-barchart': {
+    title: '05 · 数据柱状洞察卡', group: 'Remotion 动效模板', accent: 'blue', badge: 'BarChartCard',
+    short: '评论区需求/互动数据横向柱状滚动递增',
+    desc: '时长 150 帧（5 秒），将 CLI 抓取的互动数据或评论区高频痛点转化为动态横向柱状图，数字随进度条平滑递增，直观呈现数据证据。',
+    scripts: ['src/templates/BarChartCard.tsx', 'npm run render:barchart'],
+    outputs: ['out/05-bar-chart-card.mp4'],
+    path: '01_个人IP与内容/抖音/remotion-studio/src/templates/BarChartCard.tsx'
+  },
+  'tpl-flow': {
+    title: '06 · 系统架构连线卡', group: 'Remotion 动效模板', accent: 'blue', badge: 'FlowArchitecture',
+    short: 'AI Agent ↔ 平台 ↔ 账号动态光点拓扑',
+    desc: '时长 165 帧（5.5 秒），用带流动光点的节点连线动画可视化多 Skill 协作、飞书 CLI 或自动化内容生产系统架构，专攻高收藏系统拆解片。',
+    scripts: ['src/templates/FlowArchitecture.tsx', 'npm run render:flow'],
+    outputs: ['out/06-flow-architecture.mp4'],
+    path: '01_个人IP与内容/抖音/remotion-studio/src/templates/FlowArchitecture.tsx'
+  }
+};
+
+const ACCENT_HEX = {
+  orange: { main: '#d97757', soft: 'rgba(217, 119, 87, 0.12)' },
+  blue:   { main: '#6a9bcc', soft: 'rgba(106, 155, 204, 0.14)' },
+  green:  { main: '#788c5d', soft: 'rgba(120, 140, 93, 0.14)' },
+};
+
+const VIEWS = {
+  ops: {
+    intro: '<strong>运营与数据分析流水线</strong> — 上方为当前活跃的 CLI 近 3 月分析与 Top10 爆款拆解主线，下方为因官方 API 下线而归档的评论自动回复脚本。',
+    legend: [
+      { color: '#d97757', label: 'CLI 数据抓取与分析主线' },
+      { color: '#788c5d', label: '报告产物与爆款拆解' },
+      { color: '#6a9bcc', label: '评论互动脚本（已归档）' },
+    ],
+    width: 920, height: 400,
+    nodes: [
+      { id: 'douyin-open-cli',      x: 16,  y: 136, w: 174, ports: ['r', 'b'] },
+      { id: 'cli-analytics-kit',    x: 234, y: 24,  w: 186, ports: ['l', 'r'] },
+      { id: 'douyin-3m-analyzer',   x: 464, y: 24,  w: 186, ports: ['l', 'r'] },
+      { id: 'analytics-outputs',    x: 694, y: 24,  w: 200, ports: ['l', 'b'] },
+      { id: 'top10-teardown',       x: 694, y: 196, w: 200, ports: ['l', 't'] },
+      { id: 'comment-ops-pipeline', x: 234, y: 266, w: 186, compact: true, ports: ['l', 'r'] },
+      { id: 'avatar-batch-reply',   x: 464, y: 266, w: 186, compact: true, ports: ['l'] },
+    ],
+    edges: [
+      { from: 'douyin-open-cli',      to: 'cli-analytics-kit',    type: 'main' },
+      { from: 'cli-analytics-kit',    to: 'douyin-3m-analyzer',   type: 'main' },
+      { from: 'douyin-3m-analyzer',   to: 'analytics-outputs',    type: 'main' },
+      { from: 'analytics-outputs',    to: 'top10-teardown',       type: 'green', fp: 'b', tp: 't' },
+      { from: 'douyin-open-cli',      to: 'top10-teardown',       type: 'blue' },
+      { from: 'douyin-open-cli',      to: 'comment-ops-pipeline', type: 'branch' },
+      { from: 'comment-ops-pipeline', to: 'avatar-batch-reply',   type: 'branch' },
+    ]
+  },
+
+  remotion: {
+    intro: '<strong>Remotion 16:9 动效工厂</strong> — 左侧双主题与画布底座，中间 6 大数据驱动动效模板，右侧画中画合成器与 JSON 自动化渲染。',
+    legend: [
+      { color: '#d97757', label: '主题与画布底座 (2)' },
+      { color: '#6a9bcc', label: '6 大可复用动效模板 (6)' },
+      { color: '#788c5d', label: '视频合成与批量渲染 (2)' },
+    ],
+    width: 960, height: 420,
+    headings: [
+      { text: '1 · 视觉与画布底座 (2)', x: 16, y: 4 },
+      { text: '2 · 6 大可复用动效模板 (6)', x: 250, y: 4 },
+      { text: '3 · 合成与渲染出口 (2)', x: 726, y: 4 },
+    ],
+    nodes: [
+      { id: 'remotion-theme',      x: 16,  y: 52,  w: 192, ports: ['b'] },
+      { id: 'canvas-frame',        x: 16,  y: 224, w: 192, ports: ['t', 'r'] },
+
+      { id: 'tpl-hook-date',       x: 250, y: 42,  w: 196, compact: true, ports: ['l', 'r'] },
+      { id: 'tpl-terminal',        x: 250, y: 162, w: 196, compact: true, ports: ['l', 'r'] },
+      { id: 'tpl-timeline',        x: 250, y: 282, w: 196, compact: true, ports: ['l', 'r'] },
+
+      { id: 'tpl-compare',         x: 482, y: 42,  w: 196, compact: true, ports: ['l', 'r'] },
+      { id: 'tpl-barchart',        x: 482, y: 162, w: 196, compact: true, ports: ['l', 'r'] },
+      { id: 'tpl-flow',            x: 482, y: 282, w: 196, compact: true, ports: ['l', 'r'] },
+
+      { id: 'video-overlay-demo',  x: 726, y: 62,  w: 214, ports: ['l', 'b'] },
+      { id: 'remotion-render-all', x: 726, y: 238, w: 214, ports: ['l', 't'] },
+    ],
+    edges: [
+      { from: 'remotion-theme',     to: 'canvas-frame',        type: 'main', fp: 'b', tp: 't' },
+      { from: 'canvas-frame',       to: 'tpl-hook-date',       type: 'blue' },
+      { from: 'canvas-frame',       to: 'tpl-terminal',        type: 'blue' },
+      { from: 'canvas-frame',       to: 'tpl-timeline',        type: 'blue' },
+      { from: 'canvas-frame',       to: 'tpl-compare',         type: 'blue' },
+      { from: 'canvas-frame',       to: 'tpl-barchart',        type: 'blue' },
+      { from: 'canvas-frame',       to: 'tpl-flow',            type: 'blue' },
+      { from: 'tpl-hook-date',      to: 'video-overlay-demo',  type: 'green' },
+      { from: 'tpl-terminal',       to: 'video-overlay-demo',  type: 'green' },
+      { from: 'tpl-timeline',       to: 'video-overlay-demo',  type: 'green' },
+      { from: 'tpl-compare',        to: 'video-overlay-demo',  type: 'green' },
+      { from: 'tpl-barchart',       to: 'video-overlay-demo',  type: 'green' },
+      { from: 'tpl-flow',           to: 'video-overlay-demo',  type: 'green' },
+      { from: 'video-overlay-demo', to: 'remotion-render-all', type: 'main', fp: 'b', tp: 't' },
+    ]
+  },
+
+  viral: {
+    intro: '<strong>爆款反哺生产闭环</strong> — 从 128 条历史作品提炼 3 套爆款母版，直接指导新选题脚本与 Remotion 动效 props 批量出片。',
+    legend: [
+      { color: '#d97757', label: '数据源与母版一' },
+      { color: '#6a9bcc', label: '实测拆解母版二' },
+      { color: '#788c5d', label: '爆款拆解、母版三与成片输出' },
+    ],
+    width: 920, height: 390,
+    nodes: [
+      { id: 'douyin-open-cli',     x: 16,  y: 146, w: 170, ports: ['r'] },
+      { id: 'top10-teardown',      x: 224, y: 146, w: 186, ports: ['l', 'r'] },
+      { id: 'viral-template-1',    x: 452, y: 24,  w: 204, compact: true, ports: ['l', 'r'] },
+      { id: 'viral-template-2',    x: 452, y: 146, w: 204, compact: true, ports: ['l', 'r'] },
+      { id: 'viral-template-3',    x: 452, y: 268, w: 204, compact: true, ports: ['l', 'r'] },
+      { id: 'remotion-render-all', x: 700, y: 146, w: 196, ports: ['l'] },
+    ],
+    edges: [
+      { from: 'douyin-open-cli',  to: 'top10-teardown',      type: 'main' },
+      { from: 'top10-teardown',   to: 'viral-template-1',    type: 'main' },
+      { from: 'top10-teardown',   to: 'viral-template-2',    type: 'blue' },
+      { from: 'top10-teardown',   to: 'viral-template-3',    type: 'green' },
+      { from: 'viral-template-1', to: 'remotion-render-all', type: 'branch' },
+      { from: 'viral-template-2', to: 'remotion-render-all', type: 'branch' },
+      { from: 'viral-template-3', to: 'remotion-render-all', type: 'branch' },
+    ]
+  }
+};
+
+const OVERVIEW_GROUPS = [
+  {
+    title: '日常运营与 CLI 数据分析 (7)', color: '#d97757',
+    ids: ['douyin-open-cli','cli-analytics-kit','douyin-3m-analyzer','analytics-outputs','top10-teardown','comment-ops-pipeline','avatar-batch-reply']
+  },
+  {
+    title: '近一年 Top10 爆款母版 (3)', color: '#788c5d',
+    ids: ['viral-template-1','viral-template-2','viral-template-3']
+  },
+  {
+    title: 'Remotion 动效底座与合成 (4)', color: '#d97757',
+    ids: ['remotion-theme','canvas-frame','video-overlay-demo','remotion-render-all']
+  },
+  {
+    title: '6 大可复用动效模板 (6)', color: '#6a9bcc',
+    ids: ['tpl-hook-date','tpl-terminal','tpl-timeline','tpl-compare','tpl-barchart','tpl-flow']
+  }
+];
+
+let state = {
+  view: 'ops',
+  selected: 'douyin-open-cli',
+  query: ''
+};
+
+const canvasCard = document.getElementById('canvas-card');
+const detailPanel = document.getElementById('detail-panel');
+const viewIntro = document.getElementById('view-intro');
+const legendEl = document.getElementById('legend');
+
+function render() {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === state.view));
+
+  if (state.view === 'all') {
+    viewIntro.innerHTML = '<strong>全项目 20 个核心模块总览</strong> — 覆盖抖音 CLI 数据工具包、评论互动脚本、Top10 爆款母版与 Remotion 动效工厂，点击任意胶囊查看详情。';
+    legendEl.innerHTML = '';
+    renderOverview();
+  } else {
+    const cfg = VIEWS[state.view];
+    viewIntro.innerHTML = cfg.intro;
+    legendEl.innerHTML = cfg.legend.map(l => `<span class="legend-item"><span class="dot" style="background:${l.color}"></span>${l.label}</span>`).join('');
+    if (!cfg.nodes.some(n => n.id === state.selected)) {
+      state.selected = cfg.nodes[0].id;
+    }
+    renderDiagram(cfg);
+  }
+  renderDetail(state.selected);
+}
+
+function matchesQuery(id) {
+  const q = state.query.trim().toLowerCase();
+  if (!q) return true;
+  const s = NODES[id];
+  return `${id} ${s.title} ${s.short} ${s.desc} ${(s.scripts||[]).join(' ')} ${(s.outputs||[]).join(' ')}`.toLowerCase().includes(q);
+}
+
+function renderDiagram(cfg) {
+  canvasCard.innerHTML = '';
+  const wrap = document.createElement('div');
+  wrap.className = 'diagram-wrap';
+
+  const diagram = document.createElement('div');
+  diagram.className = 'diagram';
+  diagram.style.width = cfg.width + 'px';
+  diagram.style.height = cfg.height + 'px';
+
+  (cfg.headings || []).forEach(h => {
+    const el = document.createElement('div');
+    el.className = 'col-heading';
+    el.style.left = h.x + 'px';
+    el.style.top = h.y + 'px';
+    el.textContent = h.text;
+    diagram.appendChild(el);
+  });
+
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'wires');
+  diagram.appendChild(svg);
+
+  const nodeEls = {};
+  cfg.nodes.forEach(n => {
+    const s = NODES[n.id];
+    const acc = ACCENT_HEX[s.accent] || ACCENT_HEX.orange;
+    const el = document.createElement('div');
+    el.className = `node ${n.compact ? 'compact' : ''} ${state.selected === n.id ? 'selected' : ''}`;
+    if (!matchesQuery(n.id)) el.classList.add('dim');
+    el.style.left = n.x + 'px';
+    el.style.top = n.y + 'px';
+    el.style.width = n.w + 'px';
+    el.style.setProperty('--accent', acc.main);
+    el.style.setProperty('--accent-soft', acc.soft);
+
+    const portsHtml = (n.ports || []).map(p => `<span class="port port-${p}"></span>`).join('');
+    el.innerHTML = `
+      ${portsHtml}
+      <div class="node-top">
+        <span class="step-num">${s.badge}</span>
+      </div>
+      <div class="node-title">${s.title}</div>
+      <div class="node-sub">${s.short}</div>
+    `;
+    el.addEventListener('click', () => {
+      state.selected = n.id;
+      render();
+    });
+    diagram.appendChild(el);
+    nodeEls[n.id] = { cfg: n, el };
+  });
+
+  wrap.appendChild(diagram);
+  canvasCard.appendChild(wrap);
+
+  const availW = canvasCard.clientWidth - 48;
+  const scale = Math.min(1, availW / cfg.width);
+  diagram.style.transform = `scale(${scale})`;
+  wrap.style.height = Math.ceil(cfg.height * scale) + 'px';
+
+  requestAnimationFrame(() => {
+    const ns = 'http://www.w3.org/2000/svg';
+    cfg.edges.forEach(e => {
+      const a = nodeEls[e.from], b = nodeEls[e.to];
+      if (!a || !b) return;
+      const p1 = getAnchor(a, e.fp || 'r');
+      const p2 = getAnchor(b, e.tp || 'l');
+      const path = document.createElementNS(ns, 'path');
+
+      let d;
+      const fp = e.fp || 'r', tp = e.tp || 'l';
+      if ((fp === 'r' && tp === 'l') || (fp === 'l' && tp === 'r')) {
+        const dx = Math.abs(p2.x - p1.x) * 0.48;
+        const dir1 = fp === 'r' ? 1 : -1;
+        const dir2 = tp === 'l' ? -1 : 1;
+        d = `M ${p1.x} ${p1.y} C ${p1.x + dx * dir1} ${p1.y}, ${p2.x + dx * dir2} ${p2.y}, ${p2.x} ${p2.y}`;
+      } else if ((fp === 'b' && tp === 't') || (fp === 't' && tp === 'b')) {
+        const dy = Math.abs(p2.y - p1.y) * 0.48;
+        const dir1 = fp === 'b' ? 1 : -1;
+        const dir2 = tp === 't' ? -1 : 1;
+        d = `M ${p1.x} ${p1.y} C ${p1.x} ${p1.y + dy * dir1}, ${p2.x} ${p2.y + dy * dir2}, ${p2.x} ${p2.y}`;
+      } else {
+        const cx = fp === 'r' ? p2.x : p1.x;
+        const cy = fp === 'r' ? p1.y : p2.y;
+        d = `M ${p1.x} ${p1.y} Q ${cx} ${cy}, ${p2.x} ${p2.y}`;
+      }
+
+      const isRel = state.selected === e.from || state.selected === e.to;
+      path.setAttribute('d', d);
+      path.setAttribute('class', `wire wire-${e.type} ${isRel ? 'active' : ''}`);
+      svg.appendChild(path);
+    });
+  });
+}
+
+function getAnchor(item, side) {
+  const x = item.cfg.x, y = item.cfg.y;
+  const w = item.el.offsetWidth, h = item.el.offsetHeight;
+  if (side === 'l') return { x, y: y + h / 2 };
+  if (side === 'r') return { x: x + w, y: y + h / 2 };
+  if (side === 't') return { x: x + w / 2, y };
+  if (side === 'b') return { x: x + w / 2, y: y + h };
+  return { x: x + w / 2, y: y + h / 2 };
+}
+
+function renderOverview() {
+  canvasCard.innerHTML = '';
+  const grid = document.createElement('div');
+  grid.className = 'overview-grid';
+
+  OVERVIEW_GROUPS.forEach(g => {
+    const box = document.createElement('div');
+    box.className = 'ov-group';
+    box.innerHTML = `
+      <div class="ov-group-head">
+        <div class="ov-group-title"><span class="dot" style="background:${g.color}"></span>${g.title}</div>
+      </div>
+      <div class="ov-items"></div>
+    `;
+    const items = box.querySelector('.ov-items');
+    g.ids.forEach(id => {
+      const s = NODES[id];
+      const chip = document.createElement('button');
+      chip.className = `ov-chip ${state.selected === id ? 'selected' : ''} ${matchesQuery(id) ? '' : 'dim'}`;
+      chip.textContent = s.title;
+      chip.title = id;
+      chip.addEventListener('click', () => {
+        state.selected = id;
+        render();
+      });
+      items.appendChild(chip);
+    });
+    grid.appendChild(box);
+  });
+  canvasCard.appendChild(grid);
+}
+
+function renderDetail(id) {
+  const s = NODES[id];
+  if (!s) return;
+  const acc = ACCENT_HEX[s.accent] || ACCENT_HEX.orange;
+
+  let prevs = [], nexts = [];
+  if (state.view !== 'all') {
+    const edges = VIEWS[state.view].edges || [];
+    prevs = [...new Set(edges.filter(e => e.to === id).map(e => e.from))];
+    nexts = [...new Set(edges.filter(e => e.from === id).map(e => e.to))];
+  }
+
+  detailPanel.innerHTML = `
+    <div class="detail-kicker" style="background:${acc.soft}; color:${acc.main};">${s.group} · ${s.badge}</div>
+    <h2>${s.title}</h2>
+    <div class="detail-id">${id}</div>
+    <p class="detail-desc">${s.desc}</p>
+
+    <div class="detail-group">
+      <h3>核心脚本与命令</h3>
+      <div class="pill-list">${(s.scripts || []).map(x => `<span class="pill">${x}</span>`).join('')}</div>
+    </div>
+
+    <div class="detail-group">
+      <h3>主要产出</h3>
+      <div class="pill-list">${(s.outputs || []).map(x => `<span class="pill">${x}</span>`).join('')}</div>
+    </div>
+
+    ${prevs.length ? `
+      <div class="detail-group">
+        <h3>上游来自</h3>
+        ${prevs.map(pid => `<button class="rel-btn" onclick="selectNode('${pid}')"><strong>← ${NODES[pid].title}</strong><span>${pid}</span></button>`).join('')}
+      </div>
+    ` : ''}
+
+    ${nexts.length ? `
+      <div class="detail-group">
+        <h3>下游流向</h3>
+        ${nexts.map(nid => `<button class="rel-btn" onclick="selectNode('${nid}')"><strong>→ ${NODES[nid].title}</strong><span>${nid}</span></button>`).join('')}
+      </div>
+    ` : ''}
+
+    <div class="detail-path">${s.path}</div>
+  `;
+}
+
+function selectNode(id) {
+  state.selected = id;
+  render();
+}
+
+document.getElementById('tabs').addEventListener('click', e => {
+  const btn = e.target.closest('.tab');
+  if (!btn) return;
+  state.view = btn.dataset.view;
+  render();
+});
+
+document.getElementById('search').addEventListener('input', e => {
+  state.query = e.target.value;
+  render();
+});
+
+window.addEventListener('resize', () => {
+  if (state.view !== 'all') render();
+});
+
+render();
+</script>
+</body>
+</html>

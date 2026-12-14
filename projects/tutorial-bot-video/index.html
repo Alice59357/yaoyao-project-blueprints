@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bot 卡通风录屏教程剪辑系统 · 项目蓝图</title>
+<style>
+  /* Anthropic Brand Guidelines Palette */
+  :root {
+    --dark: #141413;
+    --light: #faf9f5;
+    --surface: #ffffff;
+    --subtle: #f2f0e8;
+    --light-gray: #e8e6dc;
+    --border: #dfdcd0;
+    --mid-gray: #b0aea5;
+    --muted: #6b6961;
+
+    --orange: #d97757;
+    --orange-soft: rgba(217, 119, 87, 0.11);
+    --blue: #6a9bcc;
+    --blue-soft: rgba(106, 155, 204, 0.12);
+    --green: #788c5d;
+    --green-soft: rgba(120, 140, 93, 0.12);
+
+    --font-heading: "Poppins", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", Arial, sans-serif;
+    --font-body: "Lora", "Songti SC", "STSong", Georgia, "PingFang SC", serif;
+    --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--light);
+    color: var(--dark);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 40px 32px 64px;
+  }
+
+  .back-hub {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    margin-bottom: 12px;
+    padding: 4px 10px 4px 0;
+    transition: color 0.15s ease;
+  }
+  .back-hub:hover { color: var(--orange); }
+
+  header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--light-gray);
+  }
+  .title-block h1 {
+    font-family: var(--font-heading);
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.4px;
+    color: var(--dark);
+    line-height: 1.2;
+  }
+  .title-block p {
+    font-family: var(--font-body);
+    font-size: 15px;
+    color: var(--muted);
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+
+  .tabs {
+    display: inline-flex;
+    background: var(--subtle);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--light-gray);
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-ui);
+    font-size: 13.5px;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .tab:hover { color: var(--dark); }
+  .tab.active {
+    background: var(--surface);
+    color: var(--dark);
+    box-shadow: 0 1px 3px rgba(20, 20, 19, 0.08);
+  }
+  .tab .count {
+    font-size: 11.5px;
+    color: var(--mid-gray);
+    font-weight: 500;
+  }
+  .tab.active .count { color: var(--orange); }
+
+  .view-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 24px 0 20px;
+  }
+  .view-intro {
+    font-family: var(--font-body);
+    font-size: 14.5px;
+    color: var(--muted);
+  }
+  .view-intro strong { color: var(--dark); font-weight: 600; }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 7px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  .search-wrap {
+    position: relative;
+    width: 240px;
+  }
+  .search-wrap input {
+    width: 100%;
+    padding: 8px 12px 8px 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--dark);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-wrap input:focus { border-color: var(--orange); }
+  .search-wrap svg {
+    position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    width: 14px; height: 14px; color: var(--mid-gray); pointer-events: none;
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 1fr 330px;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 1024px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+
+  .canvas-card {
+    background: var(--subtle);
+    border: 1px solid var(--light-gray);
+    border-radius: 20px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .diagram-wrap {
+    position: relative;
+    width: 100%;
+  }
+  .diagram {
+    position: relative;
+    transform-origin: top left;
+  }
+
+  svg.wires {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .wire {
+    fill: none;
+    stroke: var(--mid-gray);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    transition: stroke 0.18s, stroke-width 0.18s, opacity 0.18s;
+  }
+  .wire-main { stroke: var(--orange); stroke-width: 2.2; }
+  .wire-branch { stroke: #c2bfb4; stroke-dasharray: 5 5; stroke-width: 1.6; }
+  .wire-blue { stroke: var(--blue); stroke-width: 1.8; }
+  .wire-green { stroke: var(--green); stroke-width: 1.8; }
+  .wire.dim { opacity: 0.2; }
+  .wire.active { stroke-width: 2.8; opacity: 1; }
+
+  .node {
+    position: absolute;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 15px;
+    cursor: pointer;
+    transition: border-color 0.16s, transform 0.16s, box-shadow 0.16s, opacity 0.18s;
+    user-select: none;
+  }
+  .node:hover {
+    border-color: var(--mid-gray);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(20, 20, 19, 0.06);
+  }
+  .node.selected {
+    border-color: var(--accent, var(--orange));
+    box-shadow: 0 0 0 3px var(--accent-soft, var(--orange-soft)), 0 8px 22px rgba(20, 20, 19, 0.07);
+    z-index: 5;
+  }
+  .node.dim { opacity: 0.3; }
+
+  .node-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .step-num {
+    font-family: var(--font-heading);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent, var(--orange));
+    background: var(--accent-soft, var(--orange-soft));
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .node-title {
+    font-family: var(--font-heading);
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--dark);
+    line-height: 1.3;
+  }
+  .node-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.45;
+  }
+
+  .node.compact {
+    padding: 10px 13px;
+    border-radius: 11px;
+    background: #fcfbf8;
+  }
+  .node.compact .node-title { font-size: 13px; font-weight: 600; }
+  .node.compact .node-sub { font-size: 11.5px; margin-top: 2px; }
+
+  .port {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--accent, var(--mid-gray));
+    pointer-events: none;
+  }
+  .port-l { left: -5px; top: 50%; transform: translateY(-50%); }
+  .port-r { right: -5px; top: 50%; transform: translateY(-50%); }
+  .port-t { top: -5px; left: 50%; transform: translateX(-50%); }
+  .port-b { bottom: -5px; left: 50%; transform: translateX(-50%); }
+
+  .col-heading {
+    position: absolute;
+    font-family: var(--font-heading);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.2px;
+  }
+
+  .detail-panel {
+    background: var(--surface);
+    border: 1px solid var(--light-gray);
+    border-radius: 20px;
+    padding: 24px;
+    position: sticky;
+    top: 24px;
+  }
+  .detail-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+  .detail-panel h2 {
+    font-family: var(--font-heading);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--dark);
+    line-height: 1.3;
+  }
+  .detail-id {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    margin-bottom: 16px;
+  }
+  .detail-desc {
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.7;
+    color: #363531;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--light-gray);
+  }
+  .detail-group {
+    margin-top: 16px;
+  }
+  .detail-group h3 {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .pill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pill {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    padding: 4px 9px;
+    border-radius: 7px;
+    background: var(--subtle);
+    border: 1px solid var(--light-gray);
+    color: var(--dark);
+  }
+  .rel-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    text-align: left;
+    padding: 8px 11px;
+    margin-bottom: 6px;
+    border-radius: 10px;
+    border: 1px solid var(--light-gray);
+    background: var(--light);
+    color: var(--dark);
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .rel-btn:hover { border-color: var(--orange); }
+  .rel-btn span { color: var(--muted); font-size: 11.5px; }
+
+  .detail-path {
+    margin-top: 16px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--subtle);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    word-break: break-all;
+  }
+
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  @media (max-width: 780px) {
+    .overview-grid { grid-template-columns: 1fr; }
+  }
+  .ov-group {
+    background: var(--surface);
+    border: 1px solid var(--light-gray);
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .ov-group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--light-gray);
+  }
+  .ov-group-title {
+    font-family: var(--font-heading);
+    font-size: 14.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ov-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .ov-chip {
+    padding: 6px 11px;
+    border-radius: 9px;
+    background: var(--light);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--dark);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .ov-chip:hover { border-color: var(--orange); background: var(--surface); }
+  .ov-chip.selected {
+    background: var(--orange-soft);
+    border-color: var(--orange);
+    color: var(--dark);
+    font-weight: 600;
+  }
+  .ov-chip.dim { opacity: 0.25; }
+
+  footer {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 820px) {
+    footer { grid-template-columns: 1fr; }
+  }
+  .foot-card {
+    background: var(--surface);
+    border: 1px solid var(--light-gray);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .foot-card h4 {
+    font-family: var(--font-heading);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--dark);
+  }
+  .foot-card p {
+    font-family: var(--font-body);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .foot-card code {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    background: var(--subtle);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--dark);
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <header>
+    <div class="title-block">
+      <a class="back-hub" href="../../index.html">← 返回项目总览</a>
+      <h1>Bot 卡通风录屏教程剪辑系统</h1>
+      <p>完全独立的软件教程录屏产线 — 4 个核心 Skill、纯代码 SVG 圆团动画与小窗逐帧还原架构</p>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-view="pipeline">端到端制作主线 <span class="count">13</span></button>
+      <button class="tab" data-view="packaging">Bot 卡通与渲染架构 <span class="count">10</span></button>
+      <button class="tab" data-view="all">全部总览 <span class="count">18</span></button>
+    </nav>
+  </header>
+
+  <div class="view-bar">
+    <div class="view-intro" id="view-intro"></div>
+    <div style="display:flex; align-items:center; gap:18px; flex-wrap:wrap;">
+      <div class="legend" id="legend"></div>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search" type="text" placeholder="搜索步骤、脚本或规则…" />
+      </div>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <div class="canvas-card" id="canvas-card"></div>
+    <aside class="detail-panel" id="detail-panel"></aside>
+  </div>
+
+  <footer>
+    <div class="foot-card">
+      <h4>切点白名单与人工审稿硬规则</h4>
+      <p>粗剪唯一真源是 <code>批准文稿.md</code> 正文保留的源时间码行（白名单）；<code>~~删：mm:ss–mm:ss~~</code> 与无讲解操作段为黑名单，<code>plan.py</code> 强制校验，失败即停。</p>
+    </div>
+    <div class="foot-card">
+      <h4>零外部素材与原画幅规范</h4>
+      <p>保持录屏原比例（如 <code>1440×1080</code> 4:3），不拉成 16:9；不使用外部图片、音乐或配音，所有产品 Bot 形象均由 <code>SVG/CSS</code> 代码实时绘制，只表达原话事实。</p>
+    </div>
+    <div class="foot-card">
+      <h4>Mac 执行与防误覆写保护</h4>
+      <p>开工前挂 <code>caffeinate -i</code> 防休眠；HyperFrames 须经 <code>detach.py</code> + <code>HYPERFRAMES_RENDER_DETACHED=1</code> 后台跑；<code>成片/</code> 只允许单一路径 <code>cp -n</code> 写入。</p>
+    </div>
+  </footer>
+</div>
+
+<script>
+const SKILLS = {
+  // === 1. 转写与审稿 (4) ===
+  'luping-wengao': {
+    title: '录屏转写与文稿', group: '转写与审稿', accent: 'orange', badge: '步骤 1 · Skill',
+    short: '双模型转写 + 5s 抽帧标【动效/演示】',
+    desc: '录屏教程产线起点：量源片尺寸帧率与 ebur128 响度，双 Whisper 模型对照转写并结合抽帧接触图区分【动效】与【演示】段落，产出逐字稿与可审剪辑文稿。',
+    scripts: ['ffprobe / ebur128', 'mlx_whisper'],
+    outputs: ['逐字稿.md', '剪辑文稿-v1.md'],
+    path: '.agents/skills/luping-wengao/SKILL.md'
+  },
+  'dual-whisper-asr': {
+    title: '双模型防幻觉转写', group: '转写与审稿', accent: 'blue', badge: '关键工艺',
+    short: 'large-v3 + turbo 对照，禁上下文循环',
+    desc: '同时运行 whisper-large-v3-mlx（同音字更准）与 large-v3-turbo（防吞重起句），强制加 --condition-on-previous-text False，防止几十秒静音操作段触发循环幻觉。',
+    scripts: ['mlx_whisper --condition-on-previous-text False', 'HF_HUB_OFFLINE=1'],
+    outputs: ['转写/v3/audio.json', '转写/turbo/'],
+    path: '.agents/skills/luping-wengao/SKILL.md'
+  },
+  'frame-contact-audit': {
+    title: '5 秒抽帧画面判定', group: '转写与审稿', accent: 'blue', badge: '画面标注',
+    short: '6×4 接触图逐张判定动效段、演示段与小窗',
+    desc: '每 5 秒抽一帧拼 6×4 接触图：界面静止/闲晃标【动效】，指界面/点开表格海报标【演示】；记录右下角人像小窗坐标与缩放偏离区间，无讲解操作段默认删除。',
+    scripts: ['ffmpeg fps=1/5,tile=6x4'],
+    outputs: ['帧/s5_%02d.jpg', '小窗位置与段落标记'],
+    path: '.agents/skills/luping-wengao/SKILL.md'
+  },
+  'human-script-approval': {
+    title: '人工审稿与白名单锁定', group: '转写与审稿', accent: 'orange', badge: '人工闸门',
+    short: '用户逐条确认，代理绝不代填「已批准」',
+    desc: '交付剪辑文稿-vN.md 后等待用户回复；确认后写入批准文稿.md 并如实记录用户原话、日期与版本文件，旧版归入 _archive/。正文保留行构成粗剪唯一白名单。',
+    scripts: ['人工审稿卡点'],
+    outputs: ['批准文稿.md (白名单真源)', '_archive/'],
+    path: 'AGENTS.md'
+  },
+
+  // === 2. 粗剪与交接包 (5) ===
+  'luping-cujian': {
+    title: '录屏粗剪与交接', group: '粗剪与交接包', accent: 'orange', badge: '步骤 2 · Skill',
+    short: '白名单切点、1.2x 粗剪、字幕与章节交接',
+    desc: '依据批准文稿白名单生成切点、按能量核硬切口、渲染 30fps / 1.2x / -20 LUFS 无字粗剪，并输出中文字幕时间轴、章节模式与包装交接单。',
+    scripts: ['plan.py', 'render_cut.py', 'captions.py'],
+    outputs: ['粗剪/rough.mp4', '包装交接.md'],
+    path: '.agents/skills/luping-cujian/SKILL.md'
+  },
+  'plan-whitelist-gate': {
+    title: '静音吸附与白名单校验', group: '粗剪与交接包', accent: 'blue', badge: '硬门禁',
+    short: 'silencedetect + plan.py 严禁与黑名单相交',
+    desc: '用 ffmpeg silencedetect (-42dB) 生成静音表，运行 plan.py 按正文白名单生成 clips 并吸附静音；强制校验 cut-plan 为白名单子集且与黑名单零相交，失败即退出。',
+    scripts: ['ffmpeg silencedetect', 'scripts/plan.py'],
+    outputs: ['silence.txt', 'clips.json', 'cut-plan.json'],
+    path: '.agents/skills/luping-cujian/scripts/plan.py'
+  },
+  'energy-cut-audit': {
+    title: '0.2s 能量核硬切点', group: '粗剪与交接包', accent: 'blue', badge: '防吞字工艺',
+    short: 'volumedetect 逐格确认 ≤-25dB 出刀',
+    desc: '由于 Whisper 词尾时间常偏早 0.2–0.5s，每个紧邻删段的出点均用 ffmpeg volumedetect 按 0.2s 一格查 max_volume，确认在静音处落刀，杜绝切掉半个字。',
+    scripts: ['ffmpeg volumedetect (0.2s step)'],
+    outputs: ['精准无吞字 cut-plan.json'],
+    path: '.agents/skills/luping-cujian/SKILL.md'
+  },
+  'rough-render-asr': {
+    title: '1.2x 粗剪与整片重识', group: '粗剪与交接包', accent: 'orange', badge: '粗剪验收',
+    short: 'render_cut.py 渲染 + large-v3 复核切口 ±2.5s',
+    desc: '按 audio_gain 校准响度至 -20 LUFS ±0.5，以 30fps / 1.2x 渲染无字 rough.mp4 与 handoff.json；再用 large-v3 重识整条粗剪，逐个切口核验无吞字、无残字、无重复句。',
+    scripts: ['scripts/render_cut.py', 'mlx_whisper large-v3 复核'],
+    outputs: ['粗剪/rough.mp4', '粗剪/handoff.json'],
+    path: '.agents/skills/luping-cujian/scripts/render_cut.py'
+  },
+  'captions-chapters-handoff': {
+    title: 'jieba 断句与章节交接', group: '粗剪与交接包', accent: 'blue', badge: '交接包',
+    short: '≤14 汉字宽断句 + motion/screen 章节标签',
+    desc: 'captions.py 按标点与 jieba 词边界均分字幕（剔除嗯/呃、不拆词、时长 ≥0.4s）；同步撰写 chapters.json（含 bot_labels）与包装交接.md，锁死画面事实与内容红线。',
+    scripts: ['scripts/captions.py (jieba)', 'caption-config.json'],
+    outputs: ['captions.json', 'chapters.json', '包装交接.md'],
+    path: '.agents/skills/luping-cujian/scripts/captions.py'
+  },
+
+  // === 3. Bot 卡通包装与渲染 (5) ===
+  'luping-bot-katong': {
+    title: 'Bot 卡通风格包装', group: 'Bot 卡通包装', accent: 'orange', badge: '步骤 3 · Skill',
+    short: '代码画圆团动画 + 演示标签 + 中英双语字幕',
+    desc: '由 Opus 子代理接手：动效段用代码画的圆团 Bot 卡通整屏替换录屏，演示段保留录屏并叠加彩色 Bot 名称胶囊，配 0.56s 黑色圆团擦屏转场与小窗左侧中英双语字幕。',
+    scripts: ['template/build.py', 'template/render.sh'],
+    outputs: ['包装工作区/index.html', '包装工作区/renders/final.mp4'],
+    path: '.agents/skills/luping-bot-katong/SKILL.md'
+  },
+  'portrait-restore': {
+    title: '人像小窗偏离检测与还原', group: 'Bot 卡通包装', accent: 'blue', badge: 'OpenCV 管线',
+    short: 'winscan.py 检偏 + portrait.py 逐帧还原标准小窗',
+    desc: '录屏放大界面时右下角人像小窗会跟着缩小。先用 winscan.py 定位偏离区间，再用 portrait.py 匹配小窗顶部静态背景逐帧裁剪还原到标准位置和大小，输出 assets/portrait.mp4。',
+    scripts: ['template/winscan.py', 'template/portrait.py (numpy/opencv)'],
+    outputs: ['包装工作区/assets/portrait.mp4'],
+    path: '.agents/skills/luping-bot-katong/template/portrait.py'
+  },
+  'svg-bot-scenes': {
+    title: '纯代码 SVG 圆团与双模式', group: 'Bot 卡通包装', accent: 'blue', badge: '视觉核心',
+    short: '5 色圆团表情、浅灰白卡片与演示段实测标签',
+    desc: 'build.py 通过 blob()/scene() 驱动：青绿/蓝/紫/棕/黑 5 色圆团会弹入眨眼转眼；浅灰白 #f5f5f7 底配 PingFang 卡片；演示段左上角胶囊严格按抽帧实际点开时刻出现。',
+    scripts: ['template/build.py (blob/scene/LABELS/PORTRAIT)', 'gsap.min.js'],
+    outputs: ['HyperFrames index.html', '中英双语字幕层'],
+    path: '.agents/skills/luping-bot-katong/template/build.py'
+  },
+  'hyperframes-detached-render': {
+    title: 'HyperFrames 脱离渲染与回音', group: 'Bot 卡通包装', accent: 'blue', badge: 'Mac 后台渲染',
+    short: 'detach.py 后台渲染 + 无损拷回粗剪 AAC 音轨',
+    desc: '在 Mac 上经 python3 detach.py bash render.sh（带 HYPERFRAMES_RENDER_DETACHED=1）脱离 SSH 渲染，完成后以 -map 0:v -map 1:a -c copy 原样拷回粗剪音轨，不改音量。',
+    scripts: ['detach.py', 'render.sh', 'render_tests.sh', 'ffmpeg -c copy'],
+    outputs: ['包装工作区/renders/final.mp4'],
+    path: '.agents/skills/luping-bot-katong/template/render.sh'
+  },
+  'reference-case-01': {
+    title: '第一期基准样片档案', group: 'Bot 卡通包装', accent: 'green', badge: '黄金样板',
+    short: '1104-GrokBot从零到精通01（1440×1080 4:3）',
+    desc: '完整保留第一期 DESIGN.md、逐字稿、批准文稿与抽帧基准，作为后续 6 期项目（如 1108-交付即营销、1108-案例库加两个Bot 等）的视觉与节奏标尺。',
+    scripts: ['案例/1104-GrokBot从零到精通01/'],
+    outputs: ['DESIGN.md', '抽帧.jpg', '完整交接范本'],
+    path: '案例/1104-GrokBot从零到精通01/README.md'
+  },
+
+  // === 4. 封面与交付规范 (4) ===
+  'luping-fengmian': {
+    title: '3:4 宋体封面与 0.2s 片头', group: '封面与交付', accent: 'orange', badge: '步骤 4 · Skill',
+    short: '代码画产品形象压白粗宋体 + 静音片头接帧',
+    desc: '输出 1080×1440 竖版大字宋体封面（主标题约 4 字 + 底部黄字深色条副标题，不压眼不署名），并将封面静帧居中虚化垫底接到成片开头 0.2 秒。',
+    scripts: ['scripts/cover.py', 'scripts/make_cover.py', 'scripts/append_cover_tail.py'],
+    outputs: ['成片/<目录名>-封面.png', '成片/<目录名>-横版Bot卡通.mp4'],
+    path: '.agents/skills/luping-fengmian/SKILL.md'
+  },
+  'cover-code-vs-portrait': {
+    title: '代码形象 / 真人抠像封面', group: '封面与交付', accent: 'blue', badge: '双模式封面',
+    short: '默认 cover.py 画产品形象，可选 rembg 抠真人',
+    desc: '录屏无高清人像时默认走 cover.py（Pillow + NotoSerifCJKsc-Black）绘制产品卡通压字；若用户提供高清人像照则切换 make_cover.py（birefnet-portrait 本地抠图）。',
+    scripts: ['scripts/cover.py (pillow)', 'scripts/make_cover.py (rembg)'],
+    outputs: ['封面工作区/封面.png (1080×1440)'],
+    path: '.agents/skills/luping-fengmian/scripts/cover.py'
+  },
+  'mac-execution-guard': {
+    title: 'Mac 远程执行与防睡护栏', group: '封面与交付', accent: 'green', badge: '运维规范',
+    short: 'caffeinate 防休眠、zsh 防错与 -n 防覆盖',
+    desc: '每次派单必附 Mac 执行铁律：开工先挂 caffeinate -i -t 10800；操作前 ps 查冲突；ffmpeg 禁通配符一律单路径加 -n；先写工作区验收后再 cp -n 进 成片/。',
+    scripts: ['caffeinate -i -t 10800', 'ps 冲突排查', 'cp -n 安全落盘'],
+    outputs: ['零中断渲染与零误覆盖交付'],
+    path: 'AGENTS.md'
+  },
+  'final-qa-delivery': {
+    title: '主代理亲自终检与交付', group: '封面与交付', accent: 'green', badge: '步骤 5 · 终检',
+    short: 'ffprobe + 响度 + 全片接触图 + 交付记录',
+    desc: '验收绝不下放：主代理亲自核验 ffprobe 参数、响度、全片抽帧接触图与封面压字效果，登记交付记录.md，向用户交付 MP4、封面 PNG 及基于原话的发布文案。',
+    scripts: ['ffprobe', 'ffmpeg ebur128', '全片抽帧接触图'],
+    outputs: ['交付记录.md', '成片/<目录名>-横版Bot卡通.mp4', '成片/<目录名>-文案.md'],
+    path: 'AGENTS.md'
+  }
+};
+
+const ACCENT_HEX = {
+  orange: { main: '#d97757', soft: 'rgba(217, 119, 87, 0.12)' },
+  blue:   { main: '#6a9bcc', soft: 'rgba(106, 155, 204, 0.14)' },
+  green:  { main: '#788c5d', soft: 'rgba(120, 140, 93, 0.14)' },
+};
+
+const VIEWS = {
+  pipeline: {
+    intro: '<strong>端到端录屏制作主线</strong> — 从双模型转写与 5s 抽帧出发，过人工审稿白名单闸门，经能量核粗剪、Bot 卡通包装与 0.2s 封面片头，主代理亲自终检交付。',
+    legend: [
+      { color: '#d97757', label: '主线必经步骤与人工闸门' },
+      { color: '#6a9bcc', label: '关键工艺与脚本校验' },
+      { color: '#788c5d', label: '运维护栏与终检交付' },
+    ],
+    width: 1120, height: 590,
+    headings: [
+      { text: '1 · 转写与画面判定', x: 16, y: 4 },
+      { text: '2 · 人工审稿', x: 204, y: 4 },
+      { text: '3 · 粗剪与交接', x: 392, y: 4 },
+      { text: '4 · Bot 卡通包装', x: 582, y: 4 },
+      { text: '5 · 封面与终检', x: 774, y: 4 },
+    ],
+    nodes: [
+      // 主干行 (y = 166)
+      { id: 'luping-wengao',         x: 16,  y: 166, w: 162, ports: ['r', 't', 'b'] },
+      { id: 'human-script-approval', x: 204, y: 166, w: 162, ports: ['l', 'r'] },
+      { id: 'luping-cujian',         x: 392, y: 166, w: 162, ports: ['l', 'r', 't', 'b'] },
+      { id: 'luping-bot-katong',     x: 582, y: 166, w: 164, ports: ['l', 'r', 't', 'b'] },
+      { id: 'luping-fengmian',       x: 774, y: 166, w: 158, ports: ['l', 'r', 'b'] },
+      { id: 'final-qa-delivery',     x: 954, y: 166, w: 150, ports: ['l', 't'] },
+
+      // 上方工艺支线 (y = 34)
+      { id: 'dual-whisper-asr',      x: 16,  y: 34,  w: 162, compact: true, ports: ['b'] },
+      { id: 'plan-whitelist-gate',   x: 392, y: 34,  w: 162, compact: true, ports: ['b'] },
+      { id: 'portrait-restore',      x: 582, y: 34,  w: 164, compact: true, ports: ['b'] },
+      { id: 'mac-execution-guard',   x: 954, y: 34,  w: 150, compact: true, ports: ['b'] },
+
+      // 下方工艺支线 (y = 324 / y = 448)
+      { id: 'frame-contact-audit',   x: 16,  y: 324, w: 162, compact: true, ports: ['t'] },
+      { id: 'energy-cut-audit',      x: 392, y: 324, w: 162, compact: true, ports: ['t', 'b'] },
+      { id: 'captions-chapters-handoff', x: 392, y: 448, w: 162, compact: true, ports: ['t', 'r'] },
+    ],
+    edges: [
+      { from: 'luping-wengao',         to: 'human-script-approval', type: 'main' },
+      { from: 'human-script-approval', to: 'luping-cujian',         type: 'main' },
+      { from: 'luping-cujian',         to: 'luping-bot-katong',     type: 'main' },
+      { from: 'luping-bot-katong',     to: 'luping-fengmian',       type: 'main' },
+      { from: 'luping-fengmian',       to: 'final-qa-delivery',     type: 'green' },
+
+      { from: 'dual-whisper-asr',      to: 'luping-wengao',         type: 'blue', fp: 'b', tp: 't' },
+      { from: 'frame-contact-audit',   to: 'luping-wengao',         type: 'blue', fp: 't', tp: 'b' },
+      { from: 'plan-whitelist-gate',   to: 'luping-cujian',         type: 'blue', fp: 'b', tp: 't' },
+      { from: 'energy-cut-audit',      to: 'luping-cujian',         type: 'blue', fp: 't', tp: 'b' },
+      { from: 'luping-cujian',         to: 'captions-chapters-handoff', type: 'branch', fp: 'b', tp: 't' },
+      { from: 'captions-chapters-handoff', to: 'luping-bot-katong', type: 'blue', fp: 'r', tp: 'b' },
+      { from: 'portrait-restore',      to: 'luping-bot-katong',     type: 'blue', fp: 'b', tp: 't' },
+      { from: 'mac-execution-guard',   to: 'final-qa-delivery',     type: 'green', fp: 'b', tp: 't' },
+    ]
+  },
+
+  packaging: {
+    intro: '<strong>Bot 卡通视觉与渲染架构</strong> — 粗剪交接包拆分为【动效 SVG 圆团】【演示录屏标签】与【OpenCV 小窗还原】三轨合流，经脱离渲染与 0.2s 封面片头落盘。',
+    legend: [
+      { color: '#d97757', label: '粗剪输入与包装/封面核心' },
+      { color: '#6a9bcc', label: 'SVG 动画 / 小窗还原 / 脱离渲染' },
+      { color: '#788c5d', label: '第一期样板与终检交付' },
+    ],
+    width: 1060, height: 540,
+    headings: [
+      { text: '1 · 交接包与基准', x: 16, y: 4 },
+      { text: '2 · 三轨并行构建', x: 276, y: 4 },
+      { text: '3 · 脱离渲染与封面', x: 560, y: 4 },
+      { text: '4 · 终检交付', x: 824, y: 4 },
+    ],
+    nodes: [
+      { id: 'rough-render-asr',          x: 16,  y: 52,  w: 215, ports: ['r'] },
+      { id: 'captions-chapters-handoff', x: 16,  y: 204, w: 215, ports: ['r'] },
+      { id: 'reference-case-01',         x: 16,  y: 368, w: 215, compact: true, ports: ['r'] },
+
+      { id: 'portrait-restore',          x: 276, y: 52,  w: 230, ports: ['l', 'r'] },
+      { id: 'svg-bot-scenes',            x: 276, y: 204, w: 230, ports: ['l', 'r'] },
+      { id: 'cover-code-vs-portrait',    x: 276, y: 368, w: 230, compact: true, ports: ['l', 'r'] },
+
+      { id: 'hyperframes-detached-render', x: 560, y: 120, w: 220, ports: ['l', 'r', 'b'] },
+      { id: 'luping-fengmian',             x: 560, y: 320, w: 220, ports: ['l', 'r', 't'] },
+
+      { id: 'mac-execution-guard',       x: 824, y: 68,  w: 215, compact: true, ports: ['b'] },
+      { id: 'final-qa-delivery',         x: 824, y: 224, w: 215, ports: ['l', 't'] },
+    ],
+    edges: [
+      { from: 'rough-render-asr',          to: 'portrait-restore', type: 'blue' },
+      { from: 'rough-render-asr',          to: 'svg-bot-scenes',   type: 'branch' },
+      { from: 'captions-chapters-handoff', to: 'svg-bot-scenes',   type: 'main' },
+      { from: 'reference-case-01',         to: 'svg-bot-scenes',   type: 'branch' },
+      { from: 'reference-case-01',         to: 'cover-code-vs-portrait', type: 'branch' },
+      { from: 'portrait-restore',          to: 'hyperframes-detached-render', type: 'blue' },
+      { from: 'svg-bot-scenes',            to: 'hyperframes-detached-render', type: 'main' },
+      { from: 'hyperframes-detached-render', to: 'luping-fengmian', type: 'main', fp: 'b', tp: 't' },
+      { from: 'cover-code-vs-portrait',    to: 'luping-fengmian',  type: 'blue' },
+      { from: 'luping-fengmian',           to: 'final-qa-delivery',type: 'green' },
+      { from: 'mac-execution-guard',       to: 'final-qa-delivery',type: 'branch', fp: 'b', tp: 't' },
+    ]
+  }
+};
+
+const OVERVIEW_GROUPS = [
+  {
+    title: '转写与人工审稿 (4)', color: '#d97757',
+    ids: ['luping-wengao','dual-whisper-asr','frame-contact-audit','human-script-approval']
+  },
+  {
+    title: '粗剪与交接包 (5)', color: '#6a9bcc',
+    ids: ['luping-cujian','plan-whitelist-gate','energy-cut-audit','rough-render-asr','captions-chapters-handoff']
+  },
+  {
+    title: 'Bot 卡通包装与渲染 (5)', color: '#d97757',
+    ids: ['luping-bot-katong','portrait-restore','svg-bot-scenes','hyperframes-detached-render','reference-case-01']
+  },
+  {
+    title: '封面与交付规范 (4)', color: '#788c5d',
+    ids: ['luping-fengmian','cover-code-vs-portrait','mac-execution-guard','final-qa-delivery']
+  }
+];
+
+let state = {
+  view: 'pipeline',
+  selected: 'luping-wengao',
+  query: ''
+};
+
+const canvasCard = document.getElementById('canvas-card');
+const detailPanel = document.getElementById('detail-panel');
+const viewIntro = document.getElementById('view-intro');
+const legendEl = document.getElementById('legend');
+
+function render() {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === state.view));
+
+  if (state.view === 'all') {
+    viewIntro.innerHTML = '<strong>全项目 18 个核心节点总览</strong> — 覆盖 4 个录屏专属 Skill、防幻觉转写、白名单/能量核切点、OpenCV 小窗还原与 Mac 脱离渲染。';
+    legendEl.innerHTML = '';
+    renderOverview();
+  } else {
+    const cfg = VIEWS[state.view];
+    viewIntro.innerHTML = cfg.intro;
+    legendEl.innerHTML = cfg.legend.map(l => `<span class="legend-item"><span class="dot" style="background:${l.color}"></span>${l.label}</span>`).join('');
+    if (!cfg.nodes.some(n => n.id === state.selected)) {
+      state.selected = cfg.nodes[0].id;
+    }
+    renderDiagram(cfg);
+  }
+  renderDetail(state.selected);
+}
+
+function matchesQuery(id) {
+  const q = state.query.trim().toLowerCase();
+  if (!q) return true;
+  const s = SKILLS[id];
+  return `${id} ${s.title} ${s.short} ${s.desc} ${(s.scripts||[]).join(' ')} ${(s.outputs||[]).join(' ')}`.toLowerCase().includes(q);
+}
+
+function renderDiagram(cfg) {
+  canvasCard.innerHTML = '';
+  const wrap = document.createElement('div');
+  wrap.className = 'diagram-wrap';
+
+  const diagram = document.createElement('div');
+  diagram.className = 'diagram';
+  diagram.style.width = cfg.width + 'px';
+  diagram.style.height = cfg.height + 'px';
+
+  (cfg.headings || []).forEach(h => {
+    const el = document.createElement('div');
+    el.className = 'col-heading';
+    el.style.left = h.x + 'px';
+    el.style.top = h.y + 'px';
+    el.textContent = h.text;
+    diagram.appendChild(el);
+  });
+
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'wires');
+  diagram.appendChild(svg);
+
+  const nodeEls = {};
+  cfg.nodes.forEach(n => {
+    const s = SKILLS[n.id];
+    const acc = ACCENT_HEX[s.accent] || ACCENT_HEX.orange;
+    const el = document.createElement('div');
+    el.className = `node ${n.compact ? 'compact' : ''} ${state.selected === n.id ? 'selected' : ''}`;
+    if (!matchesQuery(n.id)) el.classList.add('dim');
+    el.style.left = n.x + 'px';
+    el.style.top = n.y + 'px';
+    el.style.width = n.w + 'px';
+    el.style.setProperty('--accent', acc.main);
+    el.style.setProperty('--accent-soft', acc.soft);
+
+    const portsHtml = (n.ports || []).map(p => `<span class="port port-${p}"></span>`).join('');
+    el.innerHTML = `
+      ${portsHtml}
+      <div class="node-top">
+        <span class="step-num">${s.badge}</span>
+      </div>
+      <div class="node-title">${s.title}</div>
+      <div class="node-sub">${s.short}</div>
+    `;
+    el.addEventListener('click', () => {
+      state.selected = n.id;
+      render();
+    });
+    diagram.appendChild(el);
+    nodeEls[n.id] = { cfg: n, el };
+  });
+
+  wrap.appendChild(diagram);
+  canvasCard.appendChild(wrap);
+
+  const availW = canvasCard.clientWidth - 48;
+  const scale = Math.min(1, availW / cfg.width);
+  diagram.style.transform = `scale(${scale})`;
+  wrap.style.height = Math.ceil(cfg.height * scale) + 'px';
+
+  requestAnimationFrame(() => {
+    const ns = 'http://www.w3.org/2000/svg';
+    cfg.edges.forEach(e => {
+      const a = nodeEls[e.from], b = nodeEls[e.to];
+      if (!a || !b) return;
+      const p1 = getAnchor(a, e.fp || 'r');
+      const p2 = getAnchor(b, e.tp || 'l');
+      const path = document.createElementNS(ns, 'path');
+
+      let d;
+      const fp = e.fp || 'r', tp = e.tp || 'l';
+      if ((fp === 'r' && tp === 'l') || (fp === 'l' && tp === 'r')) {
+        const dx = Math.abs(p2.x - p1.x) * 0.48;
+        const dir1 = fp === 'r' ? 1 : -1;
+        const dir2 = tp === 'l' ? -1 : 1;
+        d = `M ${p1.x} ${p1.y} C ${p1.x + dx * dir1} ${p1.y}, ${p2.x + dx * dir2} ${p2.y}, ${p2.x} ${p2.y}`;
+      } else if ((fp === 'b' && tp === 't') || (fp === 't' && tp === 'b')) {
+        const dy = Math.abs(p2.y - p1.y) * 0.48;
+        const dir1 = fp === 'b' ? 1 : -1;
+        const dir2 = tp === 't' ? -1 : 1;
+        d = `M ${p1.x} ${p1.y} C ${p1.x} ${p1.y + dy * dir1}, ${p2.x} ${p2.y + dy * dir2}, ${p2.x} ${p2.y}`;
+      } else {
+        const cx = fp === 'r' ? p2.x : p1.x;
+        const cy = fp === 'r' ? p1.y : p2.y;
+        d = `M ${p1.x} ${p1.y} Q ${cx} ${cy}, ${p2.x} ${p2.y}`;
+      }
+
+      const isRel = state.selected === e.from || state.selected === e.to;
+      path.setAttribute('d', d);
+      path.setAttribute('class', `wire wire-${e.type} ${isRel ? 'active' : ''}`);
+      svg.appendChild(path);
+    });
+  });
+}
+
+function getAnchor(item, side) {
+  const x = item.cfg.x, y = item.cfg.y;
+  const w = item.el.offsetWidth, h = item.el.offsetHeight;
+  if (side === 'l') return { x, y: y + h / 2 };
+  if (side === 'r') return { x: x + w, y: y + h / 2 };
+  if (side === 't') return { x: x + w / 2, y };
+  if (side === 'b') return { x: x + w / 2, y: y + h };
+  return { x: x + w / 2, y: y + h / 2 };
+}
+
+function renderOverview() {
+  canvasCard.innerHTML = '';
+  const grid = document.createElement('div');
+  grid.className = 'overview-grid';
+
+  OVERVIEW_GROUPS.forEach(g => {
+    const box = document.createElement('div');
+    box.className = 'ov-group';
+    box.innerHTML = `
+      <div class="ov-group-head">
+        <div class="ov-group-title"><span class="dot" style="background:${g.color}"></span>${g.title}</div>
+      </div>
+      <div class="ov-items"></div>
+    `;
+    const items = box.querySelector('.ov-items');
+    g.ids.forEach(id => {
+      const s = SKILLS[id];
+      const chip = document.createElement('button');
+      chip.className = `ov-chip ${state.selected === id ? 'selected' : ''} ${matchesQuery(id) ? '' : 'dim'}`;
+      chip.textContent = s.title;
+      chip.title = id;
+      chip.addEventListener('click', () => {
+        state.selected = id;
+        render();
+      });
+      items.appendChild(chip);
+    });
+    grid.appendChild(box);
+  });
+  canvasCard.appendChild(grid);
+}
+
+function renderDetail(id) {
+  const s = SKILLS[id];
+  if (!s) return;
+  const acc = ACCENT_HEX[s.accent] || ACCENT_HEX.orange;
+
+  let prevs = [], nexts = [];
+  if (state.view !== 'all') {
+    const edges = VIEWS[state.view].edges || [];
+    prevs = [...new Set(edges.filter(e => e.to === id).map(e => e.from))];
+    nexts = [...new Set(edges.filter(e => e.from === id).map(e => e.to))];
+  }
+
+  detailPanel.innerHTML = `
+    <div class="detail-kicker" style="background:${acc.soft}; color:${acc.main};">${s.group} · ${s.badge}</div>
+    <h2>${s.title}</h2>
+    <div class="detail-id">${id}</div>
+    <p class="detail-desc">${s.desc}</p>
+
+    <div class="detail-group">
+      <h3>核心脚本与检查</h3>
+      <div class="pill-list">${(s.scripts || []).map(x => `<span class="pill">${x}</span>`).join('')}</div>
+    </div>
+
+    <div class="detail-group">
+      <h3>主要产出</h3>
+      <div class="pill-list">${(s.outputs || []).map(x => `<span class="pill">${x}</span>`).join('')}</div>
+    </div>
+
+    ${prevs.length ? `
+      <div class="detail-group">
+        <h3>上游来自</h3>
+        ${prevs.map(pid => `<button class="rel-btn" onclick="selectSkill('${pid}')"><strong>← ${SKILLS[pid].title}</strong><span>${pid}</span></button>`).join('')}
+      </div>
+    ` : ''}
+
+    ${nexts.length ? `
+      <div class="detail-group">
+        <h3>下游流向</h3>
+        ${nexts.map(nid => `<button class="rel-btn" onclick="selectSkill('${nid}')"><strong>→ ${SKILLS[nid].title}</strong><span>${nid}</span></button>`).join('')}
+      </div>
+    ` : ''}
+
+    <div class="detail-path">${s.path}</div>
+  `;
+}
+
+function selectSkill(id) {
+  state.selected = id;
+  render();
+}
+
+document.getElementById('tabs').addEventListener('click', e => {
+  const btn = e.target.closest('.tab');
+  if (!btn) return;
+  state.view = btn.dataset.view;
+  render();
+});
+
+document.getElementById('search').addEventListener('input', e => {
+  state.query = e.target.value;
+  render();
+});
+
+window.addEventListener('resize', () => {
+  if (state.view !== 'all') render();
+});
+
+render();
+</script>
+</body>
+</html>

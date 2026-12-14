@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>帆姐独立剪辑工作室 · 项目蓝图</title>
+<style>
+  /* Anthropic Brand Guidelines Palette */
+  :root {
+    --dark: #141413;
+    --light: #faf9f5;
+    --surface: #ffffff;
+    --subtle: #f2f0e8;
+    --light-gray: #e8e6dc;
+    --border: #dfdcd0;
+    --mid-gray: #b0aea5;
+    --muted: #6b6961;
+
+    --orange: #d97757;
+    --orange-soft: rgba(217, 119, 87, 0.11);
+    --blue: #6a9bcc;
+    --blue-soft: rgba(106, 155, 204, 0.12);
+    --green: #788c5d;
+    --green-soft: rgba(120, 140, 93, 0.12);
+
+    --font-heading: "Poppins", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", Arial, sans-serif;
+    --font-body: "Lora", "Songti SC", "STSong", Georgia, "PingFang SC", serif;
+    --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--light);
+    color: var(--dark);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 页面容器：宽裕留白 */
+  .page {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 40px 32px 64px;
+  }
+
+  /* 顶部 Header：Anthropic 编辑部克制风格 */
+  header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--light-gray);
+  }
+  .title-block h1 {
+    font-family: var(--font-heading);
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.4px;
+    color: var(--dark);
+    line-height: 1.2;
+  }
+  .title-block p {
+    font-family: var(--font-body);
+    font-size: 15px;
+    color: var(--muted);
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+
+  /* 顶部视角切换：干净的胶囊标签 */
+  .tabs {
+    display: inline-flex;
+    background: var(--subtle);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--light-gray);
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-ui);
+    font-size: 13.5px;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .tab:hover { color: var(--dark); }
+  .tab.active {
+    background: var(--surface);
+    color: var(--dark);
+    box-shadow: 0 1px 3px rgba(20, 20, 19, 0.08);
+  }
+  .tab .count {
+    font-size: 11.5px;
+    color: var(--mid-gray);
+    font-weight: 500;
+  }
+  .tab.active .count { color: var(--orange); }
+
+  /* 视图导语与搜索栏 */
+  .view-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 24px 0 20px;
+  }
+  .view-intro {
+    font-family: var(--font-body);
+    font-size: 14.5px;
+    color: var(--muted);
+  }
+  .view-intro strong { color: var(--dark); font-weight: 600; }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 7px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  .search-wrap {
+    position: relative;
+    width: 240px;
+  }
+  .search-wrap input {
+    width: 100%;
+    padding: 8px 12px 8px 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--dark);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-wrap input:focus { border-color: var(--orange); }
+  .search-wrap svg {
+    position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    width: 14px; height: 14px; color: var(--mid-gray); pointer-events: none;
+  }
+
+  /* 主体区域：左侧/上方节点画布 + 右侧简洁详情卡 */
+  .workspace {
+    display: grid;
+    grid-template-columns: 1fr 330px;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 1024px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+
+  /* 节点图画布容器 */
+  .canvas-card {
+    background: var(--subtle);
+    border: 1px solid var(--light-gray);
+    border-radius: 20px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* 自适应缩放容器 */
+  .diagram-wrap {
+    position: relative;
+    width: 100%;
+  }
+  .diagram {
+    position: relative;
+    transform-origin: top left;
+  }
+
+  svg.wires {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .wire {
+    fill: none;
+    stroke: var(--mid-gray);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    transition: stroke 0.18s, stroke-width 0.18s, opacity 0.18s;
+  }
+  .wire-main { stroke: var(--orange); stroke-width: 2.2; }
+  .wire-branch { stroke: #c2bfb4; stroke-dasharray: 5 5; stroke-width: 1.6; }
+  .wire-blue { stroke: var(--blue); stroke-width: 1.8; }
+  .wire-green { stroke: var(--green); stroke-width: 1.8; }
+  .wire.dim { opacity: 0.2; }
+  .wire.active { stroke-width: 2.8; opacity: 1; }
+
+  /* 节点基础样式：温润卡片，无繁杂装饰 */
+  .node {
+    position: absolute;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 15px;
+    cursor: pointer;
+    transition: border-color 0.16s, transform 0.16s, box-shadow 0.16s, opacity 0.18s;
+    user-select: none;
+  }
+  .node:hover {
+    border-color: var(--mid-gray);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(20, 20, 19, 0.06);
+  }
+  .node.selected {
+    border-color: var(--accent, var(--orange));
+    box-shadow: 0 0 0 3px var(--accent-soft, var(--orange-soft)), 0 8px 22px rgba(20, 20, 19, 0.07);
+    z-index: 5;
+  }
+  .node.dim { opacity: 0.3; }
+
+  .node-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .step-num {
+    font-family: var(--font-heading);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent, var(--orange));
+    background: var(--accent-soft, var(--orange-soft));
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .node-tag {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .node-title {
+    font-family: var(--font-heading);
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--dark);
+    line-height: 1.3;
+  }
+  .node-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.45;
+  }
+
+  /* 紧凑型子节点（分支 / 风格选项） */
+  .node.compact {
+    padding: 10px 13px;
+    border-radius: 11px;
+    background: #fcfbf8;
+  }
+  .node.compact .node-title { font-size: 13px; font-weight: 600; }
+  .node.compact .node-sub { font-size: 11.5px; margin-top: 2px; }
+
+  /* 节点左右连接小圆点 */
+  .port {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--accent, var(--mid-gray));
+    pointer-events: none;
+  }
+  .port-l { left: -5px; top: 50%; transform: translateY(-50%); }
+  .port-r { right: -5px; top: 50%; transform: translateY(-50%); }
+  .port-t { top: -5px; left: 50%; transform: translateX(-50%); }
+  .port-b { bottom: -5px; left: 50%; transform: translateX(-50%); }
+
+  /* 列标题（用于分层图） */
+  .col-heading {
+    position: absolute;
+    font-family: var(--font-heading);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.2px;
+  }
+
+  /* 右侧详情面板 */
+  .detail-panel {
+    background: var(--surface);
+    border: 1px solid var(--light-gray);
+    border-radius: 20px;
+    padding: 24px;
+    position: sticky;
+    top: 24px;
+  }
+  .detail-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+  .detail-panel h2 {
+    font-family: var(--font-heading);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--dark);
+    line-height: 1.3;
+  }
+  .detail-id {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    margin-bottom: 16px;
+  }
+  .detail-desc {
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.7;
+    color: #363531;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--light-gray);
+  }
+  .detail-group {
+    margin-top: 16px;
+  }
+  .detail-group h3 {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .pill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pill {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    padding: 4px 9px;
+    border-radius: 7px;
+    background: var(--subtle);
+    border: 1px solid var(--light-gray);
+    color: var(--dark);
+  }
+  .rel-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    text-align: left;
+    padding: 8px 11px;
+    margin-bottom: 6px;
+    border-radius: 10px;
+    border: 1px solid var(--light-gray);
+    background: var(--light);
+    color: var(--dark);
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .rel-btn:hover { border-color: var(--orange); }
+  .rel-btn span { color: var(--muted); font-size: 11.5px; }
+
+  .detail-path {
+    margin-top: 16px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--subtle);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    word-break: break-all;
+  }
+
+  /* 总览视图（4 栏清爽卡片网格） */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  @media (max-width: 780px) {
+    .overview-grid { grid-template-columns: 1fr; }
+  }
+  .ov-group {
+    background: var(--surface);
+    border: 1px solid var(--light-gray);
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .ov-group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--light-gray);
+  }
+  .ov-group-title {
+    font-family: var(--font-heading);
+    font-size: 14.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ov-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .ov-chip {
+    padding: 6px 11px;
+    border-radius: 9px;
+    background: var(--light);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--dark);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .ov-chip:hover { border-color: var(--orange); background: var(--surface); }
+  .ov-chip.selected {
+    background: var(--orange-soft);
+    border-color: var(--orange);
+    color: var(--dark);
+    font-weight: 600;
+  }
+  .ov-chip.dim { opacity: 0.25; }
+
+  /* 底部简洁目录与红线说明 */
+  footer {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 820px) {
+    footer { grid-template-columns: 1fr; }
+  }
+  .foot-card {
+    background: var(--surface);
+    border: 1px solid var(--light-gray);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .foot-card h4 {
+    font-family: var(--font-heading);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--dark);
+  }
+  .foot-card p {
+    font-family: var(--font-body);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .foot-card code {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    background: var(--subtle);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--dark);
+  }
+</style>
+<style>
+.back-hub-bar{max-width:1200px;margin:0 auto;padding:14px 24px 0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",sans-serif}
+.back-hub{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:#6b6961;text-decoration:none;padding:6px 12px;border-radius:999px;border:1px solid rgba(20,20,19,.12);background:rgba(255,255,255,.78);backdrop-filter:blur(6px);transition:color .15s ease,border-color .15s ease,background .15s ease}
+.back-hub:hover{color:#141413;border-color:rgba(20,20,19,.28);background:#fff}
+</style>
+</head>
+<body>
+<div class="back-hub-bar"><a class="back-hub" href="../../index.html">← 返回项目总览</a></div>
+
+
+<div class="page">
+  <header>
+    <div class="title-block">
+      <h1>帆姐独立剪辑工作室</h1>
+      <p>项目结构与 44 个 Skill 节点蓝图 — 点击任意节点查看职责、脚本与上下游关系</p>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-view="pipeline">口播制作主线 <span class="count">15</span></button>
+      <button class="tab" data-view="hyperframes">HyperFrames 动效 <span class="count">21</span></button>
+      <button class="tab" data-view="openmotion">OpenMotion 套件 <span class="count">6</span></button>
+      <button class="tab" data-view="all">全部总览 <span class="count">44</span></button>
+    </nav>
+  </header>
+
+  <div class="view-bar">
+    <div class="view-intro" id="view-intro"></div>
+    <div style="display:flex; align-items:center; gap:18px; flex-wrap:wrap;">
+      <div class="legend" id="legend"></div>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search" type="text" placeholder="搜索 Skill 或关键词…" />
+      </div>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <div class="canvas-card" id="canvas-card"></div>
+    <aside class="detail-panel" id="detail-panel"></aside>
+  </div>
+
+  <footer>
+    <div class="foot-card">
+      <h4>项目目录规范</h4>
+      <p>新片建在 <code>项目/&lt;MMDD-主题&gt;/</code>，下设 <code>转写/</code> <code>粗剪/</code> <code>美颜/</code> <code>包装/</code> <code>封面/</code>；成品按完整文件名落盘 <code>成片/</code>，永不覆盖源素材。</p>
+    </div>
+    <div class="foot-card">
+      <h4>默认参数与硬门禁</h4>
+      <p>粗剪固定 <code>30fps</code>、<code>1.2x</code> 语速、响度 <code>-20 LUFS</code>；所有环节经 <code>tools/</code> 校验 0 错误方可进入下一步。</p>
+    </div>
+    <div class="foot-card">
+      <h4>边界与人工确认</h4>
+      <p>美颜、配乐、公开发布默认不自动执行，只在你明确点名时触发；文稿审稿阶段绝不代填「已批准」。</p>
+    </div>
+  </footer>
+</div>
+
+<script>
+// 全部 44 个 Skill 数据（含刚安装的 Anthropic brand-guidelines 与 frontend-design）
+const SKILLS = {
+  // === 1. 口播核心流水线 (15) ===
+  'video-script-review': {
+    title: '转写与审稿', group: '口播主线', accent: 'orange', badge: '步骤 1 · 必经',
+    short: '原子转写、双重去重、文稿过闸',
+    desc: '对原始口播/访谈视频做原子级转写，执行字面 Take 去重与语义命题去重，生成带源时间码的剪辑文稿并通过硬门禁。',
+    scripts: ['transcribe_atoms.py', 'approved.py show --atoms'],
+    outputs: ['转写/atoms.json', '剪辑文稿.md (0 错误)'],
+    path: '.agents/skills/video-script-review/SKILL.md'
+  },
+  'batch-production': {
+    title: '多条批产编排', group: '口播主线', accent: 'blue', badge: '可选 · ≥3 条',
+    short: '批次切点库、排队锁与双道质检',
+    desc: '同批素材同时出 3 条及以上成片或共用原话时启用：统一开工检查、建立批次切点库、按拼接复杂度分工并双道验收。',
+    scripts: ['preflight.sh', 'cutlib.py', 'slot.sh', 'qc.py'],
+    outputs: ['批次切点库', '批产双道质检报告'],
+    path: '.agents/skills/batch-production/SKILL.md'
+  },
+  'source-rough-cut': {
+    title: '粗剪与复检', group: '口播主线', accent: 'orange', badge: '步骤 2 · 必经',
+    short: '核定切点、1.2x 粗剪、响度校准',
+    desc: '核验已批准文稿与 cut-plan，渲染 30fps / 1.2x 无字粗剪与交接包，校准响度至 -20 LUFS，并进行 ASR 重拍复检（0 错误）。',
+    scripts: ['approved.py check', 'validate_artifacts.py cut-plan', 'render_cut.py', 'qc.py --asr --check-retakes'],
+    outputs: ['粗剪/rough.mp4', '交接包 handoff.json'],
+    path: '.agents/skills/source-rough-cut/SKILL.md'
+  },
+  'wink-cli-beauty': {
+    title: 'Wink CLI 美颜', group: '美颜分支', accent: 'blue', badge: '可选 · 女高',
+    short: '自动投递女高风格并回填原音',
+    desc: '用户指定 Wink CLI 美颜（固定「女高」风格）时，对已过粗剪验收的 rough.mp4 自动投递、核帧并无损回填原音。',
+    scripts: ['wink_beauty.py'],
+    outputs: ['美颜/rough-beauty.mp4', 'report.json (ok=true)'],
+    path: '.agents/skills/wink-cli-beauty/SKILL.md'
+  },
+  'wink-desktop-beauty': {
+    title: 'Wink 桌面美颜', group: '美颜分支', accent: 'blue', badge: '可选 · 点名',
+    short: '瑶瑶伪素颜 / 倩文美颜 GUI 操作',
+    desc: '仅在用户点名「瑶瑶美颜」（伪素颜）或「倩文美颜」时启用的 Wink 桌面端操作指引。',
+    scripts: ['Wink 桌面端 GUI 流程'],
+    outputs: ['美颜/rough-beauty.mp4'],
+    path: '.agents/skills/wink-desktop-beauty/SKILL.md'
+  },
+  'koubo-shuping': {
+    title: '竖屏苹果极简', group: '视觉包装', accent: 'orange', badge: '默认竖版',
+    short: '9:16 留白白字 + 关键词加粗',
+    desc: '竖屏口播/访谈默认包装：苹果风极简白字、内容驱动动效与 9:16 呼吸留白，保留原话字幕及关键词强调。',
+    scripts: ['validate_artifacts.py handoff'],
+    outputs: ['包装/竖版成片.mp4'],
+    path: '.agents/skills/koubo-shuping/SKILL.md'
+  },
+  'koubo-hengping': {
+    title: '横屏发布会风', group: '视觉包装', accent: 'orange', badge: '默认横版',
+    short: '黑白极简排版 + 底部双语字幕',
+    desc: '横屏口播/访谈默认包装：苹果发布会式极简黑白排版与内容驱动动效，底部配黑底中英双语原话字幕。',
+    scripts: ['validate_artifacts.py handoff'],
+    outputs: ['包装/横版成片.mp4'],
+    path: '.agents/skills/koubo-hengping/SKILL.md'
+  },
+  'koubo-jingjian-packaging': {
+    title: '9:16 抖音精剪', group: '视觉包装', accent: 'blue', badge: '可选风格',
+    short: 'Vision 抠像 + 6 套高频版式',
+    desc: '使用 Apple Vision 抠像与 CoreGraphics 渲染 6 套高频知识口播版式（聚光灯、虚线大字报、头顶穿插字、牛皮纸贴纸等）。',
+    scripts: ['package.sh', 'render_jingjian.swift', 'validate_jingjian.py'],
+    outputs: ['包装/精剪成片.mp4'],
+    path: '.agents/skills/koubo-jingjian-packaging/SKILL.md'
+  },
+  'koubo-paper-broll': {
+    title: '暖纸白 B-roll', group: '视觉包装', accent: 'blue', badge: '可选风格',
+    short: 'HyperFrames 全屏杂志风图形切入',
+    desc: '基于 HyperFrames + GSAP 的极简杂志风全屏切入动效，统一暖纸白底色（#F4F1EA）与图形化表达，底部保留双语字幕。',
+    scripts: ['HyperFrames + GSAP 渲染'],
+    outputs: ['包装/暖纸白Broll成片.mp4'],
+    path: '.agents/skills/koubo-paper-broll/SKILL.md'
+  },
+  'cover-big-songti': {
+    title: '大字宋体封面', group: '封面片头', accent: 'orange', badge: '默认封面',
+    short: '3:4 抠像压大字 + 接片头 0.2s',
+    desc: '默认竖版封面（1080×1440）：人物抠像压在超大白色粗宋体标题前 + 底部黄字深色条副标题，并拼接到片头 0.2 秒。',
+    scripts: ['make_cover.py', 'prepend_cover.py'],
+    outputs: ['成片/<片名>-封面.png', '带片头成片.mp4'],
+    path: '.agents/skills/cover-big-songti/SKILL.md'
+  },
+  'koubo-songti-gradient-cover': {
+    title: '宋体渐变封面', group: '封面片头', accent: 'blue', badge: '可选封面',
+    short: '全幅人像 + 底部黑渐变署名',
+    desc: '真实人物全幅底图、底部黑色渐变、白色宋体大标题与右下角细体署名（--YAOYAO / --QIANWEN），仅点名时使用。',
+    scripts: ['渐变封面生成'],
+    outputs: ['成片/<片名>-渐变封面.png'],
+    path: '.agents/skills/koubo-songti-gradient-cover/SKILL.md'
+  },
+  'bgm-mix': {
+    title: '无损配乐混音', group: '音频配乐', accent: 'blue', badge: '可选 · 曲库',
+    short: '-c:v copy 无损直通、避开片头 0.2s',
+    desc: '包装后可选配乐：从音乐库正式库选曲，视频流无损直通，BGM 压低至约 -39 LUFS 并轻闪避，自动避开片头 0.2 秒封面静帧。',
+    scripts: ['mix_bgm.py'],
+    outputs: ['配乐/mix-report.json', '成片/<片名>.mp4'],
+    path: '.agents/skills/bgm-mix/SKILL.md'
+  },
+  'sound': {
+    title: 'Freesound 音效', group: '音频配乐', accent: 'blue', badge: '音效检索',
+    short: '检索下载授权转场与点缀音效',
+    desc: '按下载量、评分、描述与授权从 Freesound 检索并下载音效素材，配合包装或混音使用。',
+    scripts: ['sfx.py', 'clash_freesound.py'],
+    outputs: ['本地 SFX 音频文件'],
+    path: '.agents/skills/sound/SKILL.md'
+  },
+  'yaoyao-suibi': {
+    title: '瑶瑶随笔文案', group: '交付与发布', accent: 'green', badge: '步骤 6 · 文案',
+    short: '短句分行、先给 3 方向、0 错误检查',
+    desc: '以瑶瑶随笔体（短句分行、口语化、保留思考裂缝）撰写发布文案或公众号随笔，默认先提供 3 个方向供选定。',
+    scripts: ['tools/lint_suibi.py'],
+    outputs: ['发布文案.md'],
+    path: '.agents/skills/yaoyao-suibi/SKILL.md'
+  },
+  'multi-platform-video-publish': {
+    title: '多平台定时发布', group: '交付与发布', accent: 'green', badge: '手动触发',
+    short: '视频号 & 抖音批量定时并核对',
+    desc: '绝不自动执行，仅在用户明确要求并核对发布清单后触发：批量定时上传至微信视频号与抖音（9223 浏览器直传）。',
+    scripts: ['validate_manifest.py --check-window', 'publish_all.py'],
+    outputs: ['平台定时发布记录'],
+    path: '.agents/skills/multi-platform-video-publish/SKILL.md'
+  },
+
+  // === 2. HyperFrames 内核 (10) ===
+  'hyperframes': {
+    title: 'HyperFrames 入口', group: 'HyperFrames 内核', accent: 'orange', badge: '统一路由',
+    short: '捕获创作意图并分发到对应工作流',
+    desc: '所有代码化视频、动效、字幕与演示文稿的强制入口：恢复工程状态、明确意图并自动路由到最合适的工作流。',
+    scripts: ['plugin-cli.mjs'],
+    outputs: ['项目初始化与路由'],
+    path: '.agents/skills/hyperframes/SKILL.md'
+  },
+  'hyperframes-core': {
+    title: 'Core 合成契约', group: 'HyperFrames 内核', accent: 'blue', badge: '底座规范',
+    short: 'HTML 轨道、时间属性与确定性渲染',
+    desc: '定义 HyperFrames 合成的 HTML 结构、data-* 时间轴、子合成、变量与确定性渲染约束。',
+    scripts: ['index.html 契约'],
+    outputs: ['可渲染合成工程'],
+    path: '.agents/skills/hyperframes-core/SKILL.md'
+  },
+  'hyperframes-cli': {
+    title: 'CLI 渲染闭环', group: 'HyperFrames 内核', accent: 'blue', badge: '开发工具',
+    short: 'check / preview / render / cloudrun',
+    desc: '覆盖初始化、静态检查、截图对比、预览、本地与云端（Lambda / Cloud Run）渲染及故障排查。',
+    scripts: ['hyperframes CLI'],
+    outputs: ['MP4 / 诊断报告'],
+    path: '.agents/skills/hyperframes-cli/SKILL.md'
+  },
+  'hyperframes-studio': {
+    title: 'Studio 协作规范', group: 'HyperFrames 内核', accent: 'blue', badge: '时间轴规范',
+    short: '分镜顺序、按元素分轨与画面安全区',
+    desc: '规范在 Studio 中协作修改时的沟通方式、单字幕轨/分场景子合成布局及平台安全区约束。',
+    scripts: ['Safe Zones / Timeline'],
+    outputs: ['整洁可维护时间轴'],
+    path: '.agents/skills/hyperframes-studio/SKILL.md'
+  },
+  'hyperframes-creative': {
+    title: 'Creative 创意方向', group: 'HyperFrames 内核', accent: 'blue', badge: '视觉设计',
+    short: '配色、字体、节拍规划与对比度审计',
+    desc: '负责非动效类的创意决策：设计规范、色板、排版体系、旁白节奏与音频响应视觉。',
+    scripts: ['contrast-report.mjs', 'extract-audio-data.py'],
+    outputs: ['design.md 设计规范'],
+    path: '.agents/skills/hyperframes-creative/SKILL.md'
+  },
+  'hyperframes-animation': {
+    title: 'Animation 动效蓝图', group: 'HyperFrames 内核', accent: 'blue', badge: '动效核心',
+    short: 'GSAP / Lottie / Three.js 与 24 种字效',
+    desc: '原子运动规则、多阶段场景蓝图、24 种文字动效及 7 大运行时适配器，保证单时间轴 Seek-safe 确定性。',
+    scripts: ['animation-map.mjs', 'package-loader.mjs'],
+    outputs: ['确定性动画编排'],
+    path: '.agents/skills/hyperframes-animation/SKILL.md'
+  },
+  'hyperframes-keyframes': {
+    title: 'Keyframes 镜头运镜', group: 'HyperFrames 内核', accent: 'blue', badge: '2D/3D 运镜',
+    short: '推拉变焦、Ken Burns 与匹配转场',
+    desc: '处理画面推拉、构图重裁、相机运动、甩镜衔接、路径遮罩、SVG 形变与 3D 景深关键帧。',
+    scripts: ['hyperframes keyframes'],
+    outputs: ['运镜关键帧曲线'],
+    path: '.agents/skills/hyperframes-keyframes/SKILL.md'
+  },
+  'hyperframes-registry': {
+    title: 'Registry 400+ 组件', group: 'HyperFrames 内核', accent: 'blue', badge: '视觉组件库',
+    short: '搜索安装故障风、图表、终端、地图等',
+    desc: '手写动效前先查托管组件库：内置约 400 个现成效果块与视觉组件，一键搜索安装并接入合成。',
+    scripts: ['hyperframes catalog / add'],
+    outputs: ['可复用子合成组件'],
+    path: '.agents/skills/hyperframes-registry/SKILL.md'
+  },
+  'hyperframes-audio': {
+    title: 'Audio 轨道混音', group: 'HyperFrames 内核', accent: 'blue', badge: '音频总线',
+    short: '人声闪避、淡入淡出与 EQ 压缩链',
+    desc: '为合成内已有音轨做淡入淡出、人声避让（Voiceover Carve）、效果链及分组总线自动化。',
+    scripts: ['carve.mjs'],
+    outputs: ['多轨混音工程'],
+    path: '.agents/skills/hyperframes-audio/SKILL.md'
+  },
+  'media-use': {
+    title: 'Media-Use 资产库', group: 'HyperFrames 内核', accent: 'blue', badge: '媒体资产 OS',
+    short: '解析 BGM / 图标 / LUT / TTS / 抠像',
+    desc: '一站式解析或生成媒体资产并冻结到本地台账，支持配音、转写、背景抠除与跨项目素材复用。',
+    scripts: ['resolve.mjs', 'audio-duck.mjs', 'transcribe.mjs', 'dither.mjs'],
+    outputs: ['冻结资产 + 资产台账'],
+    path: '.agents/skills/media-use/SKILL.md'
+  },
+
+  // === 3. HyperFrames 场景工作流 (11) ===
+  'talking-head-recut': {
+    title: '口播图形叠加', group: 'HyperFrames 场景', accent: 'green', badge: '口播增强',
+    short: '原片不动，按字幕叠加动态信息卡',
+    desc: '在保留原口播/访谈画面的基础上，按逐字稿同步叠加动态标题、人名条、金句卡、数据卡与画中画。',
+    scripts: ['16:9 / 9:16 / 4:5'],
+    outputs: ['图形叠加视频'],
+    path: '.agents/skills/talking-head-recut/SKILL.md'
+  },
+  'embedded-captions': {
+    title: '人物后置字幕', group: 'HyperFrames 场景', accent: 'green', badge: '35 套风格',
+    short: '本地抠像把电影感特效字嵌在人物身后',
+    desc: '端到端本地转写与主体抠像，为单人口播提供 35 套视觉风格字幕，含人物遮挡后置与 VFX 特效字。',
+    scripts: ['matte.cjs', 'make-cinematic.cjs', 'render-and-composite.sh'],
+    outputs: ['特效字幕成片'],
+    path: '.agents/skills/embedded-captions/SKILL.md'
+  },
+  'motion-graphics': {
+    title: '纯动效 MG', group: 'HyperFrames 场景', accent: 'green', badge: '短动效',
+    short: '10~30s 字体动效、图表、Logo、地图',
+    desc: '无旁白短动效：动态排版、数字跳动、数据图表、品牌 Logo 演绎、地图高亮与网页 UI 动效。',
+    scripts: ['MP4 / 透明通道'],
+    outputs: ['MG 动效片段'],
+    path: '.agents/skills/motion-graphics/SKILL.md'
+  },
+  'general-video': {
+    title: '通用多场景视频', group: 'HyperFrames 场景', accent: 'green', badge: '自由编排',
+    short: '品牌片、混剪与自定义长合成',
+    desc: '当专项工作流不完全匹配时使用，适合多场景品牌片、素材混剪、静态循环与自定义组合视频。',
+    scripts: ['frame-packets.mjs'],
+    outputs: ['多场景成片'],
+    path: '.agents/skills/general-video/SKILL.md'
+  },
+  'faceless-explainer': {
+    title: '无出镜知识解说', group: 'HyperFrames 场景', accent: 'green', badge: '文本转视频',
+    short: '文章/笔记自动转化为图形解说片',
+    desc: '无需拍摄素材，把文章、笔记或主题简报自动拆分为带排版、流程图与数据可视化的知识解说视频。',
+    scripts: ['assemble-index.mjs', 'build-frame.mjs'],
+    outputs: ['知识解说视频'],
+    path: '.agents/skills/faceless-explainer/SKILL.md'
+  },
+  'product-launch-video': {
+    title: '产品发布宣传片', group: 'HyperFrames 场景', accent: 'green', badge: '官网/SaaS',
+    short: '输入产品链接生成发布片与功能演示',
+    desc: '基于产品官网 URL 或简报制作 SaaS 发布片、功能揭秘、产品演示与网站导览视频。',
+    scripts: ['stage-assets.mjs', 'assemble-index.mjs'],
+    outputs: ['产品宣传片'],
+    path: '.agents/skills/product-launch-video/SKILL.md'
+  },
+  'pr-to-video': {
+    title: 'PR 代码解说', group: 'HyperFrames 场景', accent: 'green', badge: '研发更新',
+    short: '把 GitHub PR 变成新特性讲解视频',
+    desc: '读取 GitHub PR 的 diff 与提交记录，自动制作代码变更说明、Changelog 或重构拆解视频。',
+    scripts: ['fetch-pr.mjs', 'ingest.mjs'],
+    outputs: ['PR 讲解视频'],
+    path: '.agents/skills/pr-to-video/SKILL.md'
+  },
+  'music-to-video': {
+    title: '音乐卡点视频', group: 'HyperFrames 场景', accent: 'green', badge: '节拍驱动',
+    short: '解析节拍网格制作歌词/卡点 MV',
+    desc: '自动分析音乐节拍网格，让图片、视频片段或文字全部踩点切换，支持零素材生成完整视频。',
+    scripts: ['analyze-beatgrid.py', 'assemble-index.mjs'],
+    outputs: ['卡点 MV / 歌词视频'],
+    path: '.agents/skills/music-to-video/SKILL.md'
+  },
+  'slideshow': {
+    title: '可交互演示稿', group: 'HyperFrames 场景', accent: 'green', badge: '网页 Deck',
+    short: '支持分支跳转与演讲备注的互动 PPT',
+    desc: '输出可交互网页演示文稿（非 MP4），支持逐项显现、热点分支导航与演讲者备注视图。',
+    scripts: ['Interactive Deck'],
+    outputs: ['网页交互 Deck'],
+    path: '.agents/skills/slideshow/SKILL.md'
+  },
+  'figma': {
+    title: 'Figma 转动画', group: 'HyperFrames 场景', accent: 'green', badge: '设计稿导入',
+    short: '导入 Figma 视觉稿与 Token 重建动效',
+    desc: '导入 Figma 设计稿、品牌色板与分镜状态，自动还原为可渲染的 HyperFrames 动画工程。',
+    scripts: ['verify-motion.mjs'],
+    outputs: ['Figma 动效工程'],
+    path: '.agents/skills/figma/SKILL.md'
+  },
+  'remotion-to-hyperframes': {
+    title: 'Remotion 迁移', group: 'HyperFrames 场景', accent: 'green', badge: '工程转换',
+    short: '将 Remotion (React) 代码单向迁移',
+    desc: '仅在明确需要迁移既有 Remotion 源码时使用，单向转换为 HyperFrames HTML 并做逐帧对比。',
+    scripts: ['frame_strip.sh', 'render_diff.sh'],
+    outputs: ['迁移后的 HTML 工程'],
+    path: '.agents/skills/remotion-to-hyperframes/SKILL.md'
+  },
+
+  // === 4. OpenMotion 套件 (6) ===
+  'openmotion-director': {
+    title: '原创动效导演', group: 'OpenMotion 套件', accent: 'orange', badge: '从 0 策划',
+    short: '构思原创动画短片、叙事与声画节奏',
+    desc: '策划与制作原创动效视频（产品演示、解说、品牌片、集锦），统筹叙事结构、动作设计与声音关系。',
+    scripts: ['原创导演策划'],
+    outputs: ['原创 OpenMotion 工程'],
+    path: '.agents/skills/openmotion-director/SKILL.md'
+  },
+  'openmotion-recreate': {
+    title: '参考视频复刻', group: 'OpenMotion 套件', accent: 'blue', badge: '1:1 重建',
+    short: '把参考链接重建为己方可编辑工程',
+    desc: '分析参考视频的镜头、动作与视觉结构，重建为可编辑的 OpenMotion 工程并支持替换为你的文案与品牌。',
+    scripts: ['measure_frame.mjs', 'measure_motion.py', 'vision-tools.mjs'],
+    outputs: ['可编辑复刻工程'],
+    path: '.agents/skills/openmotion-recreate/SKILL.md'
+  },
+  'openmotion-video-to-template': {
+    title: '视频转模板', group: 'OpenMotion 套件', accent: 'blue', badge: '模板沉淀',
+    short: '将参考视频封装成可反复复用的模板包',
+    desc: '把参考动效视频逆向沉淀为可反复替换内容的可编辑模板，交付源码、素材、预览与 ZIP 包。',
+    scripts: ['模板打包规范'],
+    outputs: ['可复用模板包 / ZIP'],
+    path: '.agents/skills/openmotion-video-to-template/SKILL.md'
+  },
+  'openmotion-template-to-video': {
+    title: '模板快速出片', group: 'OpenMotion 套件', accent: 'green', badge: '套模板',
+    short: '挑选模板库或已有模板替换内容出片',
+    desc: '浏览对比模板库预览，或基于已有可编辑模板/ZIP 快速替换文案和素材生成定制视频。',
+    scripts: ['playback.mjs', 'delivery.mjs'],
+    outputs: ['模板成片'],
+    path: '.agents/skills/openmotion-template-to-video/SKILL.md'
+  },
+  'openmotion-production': {
+    title: '工程精修导出', group: 'OpenMotion 套件', accent: 'green', badge: '交付收尾',
+    short: '既有工程的局部微调、排错与导出',
+    desc: '对已有 OpenMotion 工程执行局部修改、替换素材或音轨、预览排错与最终成片导出。',
+    scripts: ['工程预览与导出'],
+    outputs: ['最终成片 MP4'],
+    path: '.agents/skills/openmotion-production/SKILL.md'
+  },
+  'openmotion-media': {
+    title: 'AI 音视频生成', group: 'OpenMotion 套件', accent: 'blue', badge: '素材供给',
+    short: '生成图片、视频、配音与背景音乐',
+    desc: '通过已配置的云端生成服务（fal.ai / Atlas / WaveSpeedAI / OpenDesign）生成并检查所需的多媒体资产。',
+    scripts: ['openmotion_media_use / assets_use'],
+    outputs: ['AI 生成音视频资产'],
+    path: '.agents/skills/openmotion-media/SKILL.md'
+  },
+
+  // === 5. Anthropic 官方设计规范 (2 - 刚安装) ===
+  'brand-guidelines': {
+    title: 'Anthropic 品牌规范', group: '设计规范 (Anthropic)', accent: 'orange', badge: '官方 Skill',
+    short: '暖米白 / 陶土橙 / Poppins + Lora',
+    desc: '来自 anthropics/skills 官方仓库：定义 Anthropic 官方品牌色板（#faf9f5 / #141413 / #d97757 / #6a9bcc / #788c5d）与排印标准。',
+    scripts: ['SKILL.md'],
+    outputs: ['统一 Anthropic 品牌视觉'],
+    path: '.agents/skills/brand-guidelines/SKILL.md'
+  },
+  'frontend-design': {
+    title: 'Anthropic 前端设计', group: '设计规范 (Anthropic)', accent: 'orange', badge: '官方 Skill',
+    short: '去模板化、克制留白、用户视角文案',
+    desc: '来自 anthropics/skills 官方仓库：强调有主见的排版与色彩、克制的层级留白、面向用户而非系统的界面文案。',
+    scripts: ['SKILL.md'],
+    outputs: ['高质量定制前端界面'],
+    path: '.agents/skills/frontend-design/SKILL.md'
+  }
+};
+
+const ACCENT_HEX = {
+  orange: { main: '#d97757', soft: 'rgba(217, 119, 87, 0.12)' },
+  blue:   { main: '#6a9bcc', soft: 'rgba(106, 155, 204, 0.14)' },
+  green:  { main: '#788c5d', soft: 'rgba(120, 140, 93, 0.14)' },
+};
+
+// 各视图的简洁节点布局（零交叉、一目了然）
+const VIEWS = {
+  pipeline: {
+    intro: '<strong>日常口播主线</strong> — 一条从左到右的必经主干（橙色），上下挂接按需开启的分支与风格选项。',
+    legend: [
+      { color: '#d97757', label: '主线必经 / 默认选项' },
+      { color: '#6a9bcc', label: '按需开启 / 可选风格' },
+      { color: '#788c5d', label: '文案与发布收尾' },
+    ],
+    width: 1120, height: 632,
+    nodes: [
+      // 主干行 (y = 148)
+      { id: 'video-script-review', x: 16,  y: 148, w: 158, ports: ['r', 'b'] },
+      { id: 'source-rough-cut',    x: 204, y: 148, w: 158, ports: ['l', 'r', 't', 'b'] },
+      { id: 'koubo-shuping',       x: 392, y: 148, w: 164, ports: ['l', 'r', 't', 'b'] },
+      { id: 'cover-big-songti',    x: 586, y: 148, w: 158, ports: ['l', 'r', 'b'] },
+      { id: 'yaoyao-suibi',        x: 774, y: 148, w: 150, ports: ['l', 'r', 't'] },
+      { id: 'multi-platform-video-publish', x: 952, y: 148, w: 152, ports: ['l'] },
+
+      // 上方支线 (y = 14)
+      { id: 'batch-production',    x: 204, y: 14,  w: 158, compact: true, ports: ['b'] },
+      { id: 'wink-cli-beauty',     x: 392, y: 14,  w: 164, compact: true, ports: ['l', 'b'] },
+      { id: 'bgm-mix',             x: 774, y: 14,  w: 150, compact: true, ports: ['l', 'r', 'b'] },
+      { id: 'sound',               x: 952, y: 14,  w: 152, compact: true, ports: ['l'] },
+
+      // 下方支线：垂直间距 114px，彻底 0 重叠
+      { id: 'wink-desktop-beauty', x: 204, y: 292, w: 158, compact: true, ports: ['t', 'r'] },
+      { id: 'koubo-hengping',      x: 392, y: 292, w: 164, compact: true, ports: ['l', 'r'] },
+      { id: 'koubo-jingjian-packaging', x: 392, y: 406, w: 164, compact: true, ports: ['l', 'r'] },
+      { id: 'koubo-paper-broll',   x: 392, y: 520, w: 164, compact: true, ports: ['l', 'r'] },
+      { id: 'koubo-songti-gradient-cover', x: 586, y: 292, w: 158, compact: true, ports: ['t', 'l'] },
+    ],
+    edges: [
+      { from: 'video-script-review', to: 'source-rough-cut', type: 'main' },
+      { from: 'source-rough-cut',    to: 'koubo-shuping',    type: 'main' },
+      { from: 'koubo-shuping',       to: 'cover-big-songti', type: 'main' },
+      { from: 'cover-big-songti',    to: 'yaoyao-suibi',     type: 'main' },
+      { from: 'yaoyao-suibi',        to: 'multi-platform-video-publish', type: 'branch' },
+
+      // 支线
+      { from: 'batch-production',    to: 'source-rough-cut', type: 'branch', fp: 'b', tp: 't' },
+      { from: 'source-rough-cut',    to: 'wink-cli-beauty',  type: 'branch', fp: 'r', tp: 'l' },
+      { from: 'wink-cli-beauty',     to: 'koubo-shuping',    type: 'branch', fp: 'b', tp: 't' },
+      { from: 'source-rough-cut',    to: 'wink-desktop-beauty', type: 'branch', fp: 'b', tp: 't' },
+
+      { from: 'source-rough-cut',    to: 'koubo-hengping',   type: 'branch', fp: 'r', tp: 'l' },
+      { from: 'source-rough-cut',    to: 'koubo-jingjian-packaging', type: 'branch', fp: 'r', tp: 'l' },
+      { from: 'source-rough-cut',    to: 'koubo-paper-broll', type: 'branch', fp: 'r', tp: 'l' },
+      { from: 'koubo-hengping',      to: 'cover-big-songti', type: 'branch', fp: 'r', tp: 'l' },
+      { from: 'koubo-jingjian-packaging', to: 'cover-big-songti', type: 'branch', fp: 'r', tp: 'l' },
+      { from: 'koubo-paper-broll',   to: 'cover-big-songti', type: 'branch', fp: 'r', tp: 'l' },
+
+      { from: 'cover-big-songti',    to: 'koubo-songti-gradient-cover', type: 'branch', fp: 'b', tp: 't' },
+      { from: 'cover-big-songti',    to: 'bgm-mix',          type: 'branch', fp: 'r', tp: 'l' },
+      { from: 'sound',               to: 'bgm-mix',          type: 'branch', fp: 'l', tp: 'r' },
+      { from: 'bgm-mix',             to: 'yaoyao-suibi',     type: 'branch', fp: 'b', tp: 't' },
+    ]
+  },
+
+  hyperframes: {
+    intro: '<strong>HyperFrames 代码化动效生态</strong> — 左侧统一入口，中间 9 大底层内核，右侧 11 个场景化视频体裁。',
+    legend: [
+      { color: '#d97757', label: '强制统一入口' },
+      { color: '#6a9bcc', label: '底层引擎与资产内核 (9)' },
+      { color: '#788c5d', label: '场景化视频工作流 (11)' },
+    ],
+    width: 1060, height: 740,
+    headings: [
+      { text: '1 · 统一入口', x: 16, y: 4 },
+      { text: '2 · 底层引擎内核 (9)', x: 235, y: 4 },
+      { text: '3 · 场景化视频工作流 (11)', x: 645, y: 4 },
+    ],
+    nodes: [
+      { id: 'hyperframes', x: 16, y: 300, w: 175, ports: ['r'] },
+
+      // 内核两列（步长 118px，0 重叠）
+      { id: 'hyperframes-core',      x: 235, y: 36,  w: 175, compact: true, ports: ['l', 'r'] },
+      { id: 'hyperframes-cli',       x: 235, y: 154, w: 175, compact: true, ports: ['l', 'r'] },
+      { id: 'hyperframes-studio',    x: 235, y: 272, w: 175, compact: true, ports: ['l', 'r'] },
+      { id: 'hyperframes-creative',  x: 235, y: 390, w: 175, compact: true, ports: ['l', 'r'] },
+      { id: 'hyperframes-animation', x: 235, y: 508, w: 175, compact: true, ports: ['l', 'r'] },
+
+      { id: 'hyperframes-keyframes', x: 430, y: 94,  w: 175, compact: true, ports: ['l', 'r'] },
+      { id: 'hyperframes-registry',  x: 430, y: 212, w: 175, compact: true, ports: ['l', 'r'] },
+      { id: 'hyperframes-audio',     x: 430, y: 330, w: 175, compact: true, ports: ['l', 'r'] },
+      { id: 'media-use',             x: 430, y: 448, w: 175, compact: true, ports: ['l', 'r'] },
+
+      // 场景工作流两列（步长 118px，0 重叠）
+      { id: 'talking-head-recut',      x: 645, y: 36,  w: 185, compact: true, ports: ['l'] },
+      { id: 'embedded-captions',       x: 645, y: 154, w: 185, compact: true, ports: ['l'] },
+      { id: 'motion-graphics',         x: 645, y: 272, w: 185, compact: true, ports: ['l'] },
+      { id: 'general-video',           x: 645, y: 390, w: 185, compact: true, ports: ['l'] },
+      { id: 'faceless-explainer',      x: 645, y: 508, w: 185, compact: true, ports: ['l'] },
+      { id: 'product-launch-video',    x: 645, y: 626, w: 185, compact: true, ports: ['l'] },
+
+      { id: 'pr-to-video',             x: 850, y: 94,  w: 185, compact: true, ports: ['l'] },
+      { id: 'music-to-video',          x: 850, y: 212, w: 185, compact: true, ports: ['l'] },
+      { id: 'slideshow',               x: 850, y: 330, w: 185, compact: true, ports: ['l'] },
+      { id: 'figma',                   x: 850, y: 448, w: 185, compact: true, ports: ['l'] },
+      { id: 'remotion-to-hyperframes', x: 850, y: 566, w: 185, compact: true, ports: ['l'] },
+    ],
+    edges: [
+      { from: 'hyperframes', to: 'hyperframes-core',      type: 'blue' },
+      { from: 'hyperframes', to: 'hyperframes-cli',       type: 'blue' },
+      { from: 'hyperframes', to: 'hyperframes-studio',    type: 'blue' },
+      { from: 'hyperframes', to: 'hyperframes-creative',  type: 'blue' },
+      { from: 'hyperframes', to: 'hyperframes-animation', type: 'blue' },
+
+      { from: 'hyperframes-core',      to: 'hyperframes-keyframes', type: 'branch' },
+      { from: 'hyperframes-creative',  to: 'hyperframes-registry',  type: 'branch' },
+      { from: 'hyperframes-animation', to: 'hyperframes-audio',     type: 'branch' },
+      { from: 'hyperframes-animation', to: 'media-use',             type: 'branch' },
+
+      { from: 'hyperframes-registry', to: 'talking-head-recut',   type: 'green' },
+      { from: 'hyperframes-registry', to: 'embedded-captions',    type: 'green' },
+      { from: 'hyperframes-keyframes',to: 'motion-graphics',      type: 'green' },
+      { from: 'hyperframes-audio',    to: 'general-video',        type: 'green' },
+      { from: 'media-use',            to: 'faceless-explainer',   type: 'green' },
+      { from: 'media-use',            to: 'product-launch-video', type: 'green' },
+    ]
+  },
+
+  openmotion: {
+    intro: '<strong>OpenMotion 动效创作套件</strong> — 支持从 0 原创、参考 1:1 复刻、模板沉淀复用，最终统一汇聚到精修导出。',
+    legend: [
+      { color: '#d97757', label: '原创策划入口' },
+      { color: '#6a9bcc', label: '复刻、模板与 AI 素材' },
+      { color: '#788c5d', label: '模板出片与最终导出' },
+    ],
+    width: 960, height: 390,
+    nodes: [
+      { id: 'openmotion-director',          x: 24,  y: 44,  w: 210, ports: ['r'] },
+      { id: 'openmotion-recreate',          x: 24,  y: 164, w: 210, ports: ['r'] },
+      { id: 'openmotion-video-to-template', x: 295, y: 164, w: 210, ports: ['l', 'r'] },
+      { id: 'openmotion-template-to-video', x: 565, y: 164, w: 210, ports: ['l', 'r'] },
+      { id: 'openmotion-media',             x: 295, y: 280, w: 210, compact: true, ports: ['r'] },
+      { id: 'openmotion-production',        x: 730, y: 44,  w: 210, ports: ['l', 'b'] },
+    ],
+    edges: [
+      { from: 'openmotion-director',          to: 'openmotion-production',        type: 'main' },
+      { from: 'openmotion-recreate',          to: 'openmotion-video-to-template', type: 'blue' },
+      { from: 'openmotion-video-to-template', to: 'openmotion-template-to-video', type: 'green' },
+      { from: 'openmotion-template-to-video', to: 'openmotion-production',        type: 'green', fp: 'r', tp: 'b' },
+      { from: 'openmotion-media',             to: 'openmotion-production',        type: 'branch', fp: 'r', tp: 'b' },
+    ]
+  }
+};
+
+const OVERVIEW_GROUPS = [
+  {
+    title: '口播核心流水线 (15)', color: '#d97757',
+    ids: ['video-script-review','batch-production','source-rough-cut','wink-cli-beauty','wink-desktop-beauty','koubo-shuping','koubo-hengping','koubo-jingjian-packaging','koubo-paper-broll','cover-big-songti','koubo-songti-gradient-cover','bgm-mix','sound','yaoyao-suibi','multi-platform-video-publish']
+  },
+  {
+    title: 'HyperFrames 动效内核 (10)', color: '#6a9bcc',
+    ids: ['hyperframes','hyperframes-core','hyperframes-cli','hyperframes-studio','hyperframes-creative','hyperframes-animation','hyperframes-keyframes','hyperframes-registry','hyperframes-audio','media-use']
+  },
+  {
+    title: 'HyperFrames 场景工作流 (11)', color: '#788c5d',
+    ids: ['talking-head-recut','embedded-captions','motion-graphics','general-video','faceless-explainer','product-launch-video','pr-to-video','music-to-video','slideshow','figma','remotion-to-hyperframes']
+  },
+  {
+    title: 'OpenMotion 套件 & 官方设计规范 (8)', color: '#d97757',
+    ids: ['openmotion-director','openmotion-recreate','openmotion-video-to-template','openmotion-template-to-video','openmotion-production','openmotion-media','brand-guidelines','frontend-design']
+  }
+];
+
+let state = {
+  view: 'pipeline',
+  selected: 'video-script-review',
+  query: ''
+};
+
+const canvasCard = document.getElementById('canvas-card');
+const detailPanel = document.getElementById('detail-panel');
+const viewIntro = document.getElementById('view-intro');
+const legendEl = document.getElementById('legend');
+
+function render() {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === state.view));
+
+  if (state.view === 'all') {
+    viewIntro.innerHTML = '<strong>全项目 44 个 Skill 总览</strong> — 含 42 个视频与动效 Skill + 2 个 Anthropic 官方设计 Skill，点击任意胶囊查看详情。';
+    legendEl.innerHTML = '';
+    renderOverview();
+  } else {
+    const cfg = VIEWS[state.view];
+    viewIntro.innerHTML = cfg.intro;
+    legendEl.innerHTML = cfg.legend.map(l => `<span class="legend-item"><span class="dot" style="background:${l.color}"></span>${l.label}</span>`).join('');
+    if (!cfg.nodes.some(n => n.id === state.selected)) {
+      state.selected = cfg.nodes[0].id;
+    }
+    renderDiagram(cfg);
+  }
+  renderDetail(state.selected);
+}
+
+function matchesQuery(id) {
+  const q = state.query.trim().toLowerCase();
+  if (!q) return true;
+  const s = SKILLS[id];
+  return `${id} ${s.title} ${s.short} ${s.desc} ${(s.scripts||[]).join(' ')}`.toLowerCase().includes(q);
+}
+
+function renderDiagram(cfg) {
+  canvasCard.innerHTML = '';
+  const wrap = document.createElement('div');
+  wrap.className = 'diagram-wrap';
+
+  const diagram = document.createElement('div');
+  diagram.className = 'diagram';
+  diagram.style.width = cfg.width + 'px';
+  diagram.style.height = cfg.height + 'px';
+
+  // 列标题
+  (cfg.headings || []).forEach(h => {
+    const el = document.createElement('div');
+    el.className = 'col-heading';
+    el.style.left = h.x + 'px';
+    el.style.top = h.y + 'px';
+    el.textContent = h.text;
+    diagram.appendChild(el);
+  });
+
+  // SVG 连线层
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'wires');
+  diagram.appendChild(svg);
+
+  // 节点层
+  const nodeEls = {};
+  cfg.nodes.forEach(n => {
+    const s = SKILLS[n.id];
+    const acc = ACCENT_HEX[s.accent] || ACCENT_HEX.orange;
+    const el = document.createElement('div');
+    el.className = `node ${n.compact ? 'compact' : ''} ${state.selected === n.id ? 'selected' : ''}`;
+    if (!matchesQuery(n.id)) el.classList.add('dim');
+    el.style.left = n.x + 'px';
+    el.style.top = n.y + 'px';
+    el.style.width = n.w + 'px';
+    el.style.setProperty('--accent', acc.main);
+    el.style.setProperty('--accent-soft', acc.soft);
+
+    const portsHtml = (n.ports || []).map(p => `<span class="port port-${p}"></span>`).join('');
+    el.innerHTML = `
+      ${portsHtml}
+      <div class="node-top">
+        <span class="step-num">${s.badge}</span>
+      </div>
+      <div class="node-title">${s.title}</div>
+      <div class="node-sub">${s.short}</div>
+    `;
+    el.addEventListener('click', () => {
+      state.selected = n.id;
+      render();
+    });
+    diagram.appendChild(el);
+    nodeEls[n.id] = { cfg: n, el };
+  });
+
+  wrap.appendChild(diagram);
+  canvasCard.appendChild(wrap);
+
+  // 自动适配画布宽度，确保 1280px 等屏幕完整显示不裁切
+  const availW = canvasCard.clientWidth - 48;
+  const scale = Math.min(1, availW / cfg.width);
+  diagram.style.transform = `scale(${scale})`;
+  wrap.style.height = Math.ceil(cfg.height * scale) + 'px';
+
+  // 节点挂载后再测量精确坐标绘制平滑曲线
+  requestAnimationFrame(() => {
+    const ns = 'http://www.w3.org/2000/svg';
+    cfg.edges.forEach(e => {
+      const a = nodeEls[e.from], b = nodeEls[e.to];
+      if (!a || !b) return;
+      const p1 = getAnchor(a, e.fp || 'r');
+      const p2 = getAnchor(b, e.tp || 'l');
+      const path = document.createElementNS(ns, 'path');
+
+      let d;
+      const fp = e.fp || 'r', tp = e.tp || 'l';
+      if ((fp === 'r' && tp === 'l') || (fp === 'l' && tp === 'r')) {
+        const dx = Math.abs(p2.x - p1.x) * 0.48;
+        const dir1 = fp === 'r' ? 1 : -1;
+        const dir2 = tp === 'l' ? -1 : 1;
+        d = `M ${p1.x} ${p1.y} C ${p1.x + dx * dir1} ${p1.y}, ${p2.x + dx * dir2} ${p2.y}, ${p2.x} ${p2.y}`;
+      } else if ((fp === 'b' && tp === 't') || (fp === 't' && tp === 'b')) {
+        const dy = Math.abs(p2.y - p1.y) * 0.48;
+        const dir1 = fp === 'b' ? 1 : -1;
+        const dir2 = tp === 't' ? -1 : 1;
+        d = `M ${p1.x} ${p1.y} C ${p1.x} ${p1.y + dy * dir1}, ${p2.x} ${p2.y + dy * dir2}, ${p2.x} ${p2.y}`;
+      } else {
+        const cx = fp === 'r' ? p2.x : p1.x;
+        const cy = fp === 'r' ? p1.y : p2.y;
+        d = `M ${p1.x} ${p1.y} Q ${cx} ${cy}, ${p2.x} ${p2.y}`;
+      }
+
+      const isRel = state.selected === e.from || state.selected === e.to;
+      path.setAttribute('d', d);
+      path.setAttribute('class', `wire wire-${e.type} ${isRel ? 'active' : ''}`);
+      svg.appendChild(path);
+    });
+  });
+}
+
+function getAnchor(item, side) {
+  const x = item.cfg.x, y = item.cfg.y;
+  const w = item.el.offsetWidth, h = item.el.offsetHeight;
+  if (side === 'l') return { x, y: y + h / 2 };
+  if (side === 'r') return { x: x + w, y: y + h / 2 };
+  if (side === 't') return { x: x + w / 2, y };
+  if (side === 'b') return { x: x + w / 2, y: y + h };
+  return { x: x + w / 2, y: y + h / 2 };
+}
+
+function renderOverview() {
+  canvasCard.innerHTML = '';
+  const grid = document.createElement('div');
+  grid.className = 'overview-grid';
+
+  OVERVIEW_GROUPS.forEach(g => {
+    const box = document.createElement('div');
+    box.className = 'ov-group';
+    box.innerHTML = `
+      <div class="ov-group-head">
+        <div class="ov-group-title"><span class="dot" style="background:${g.color}"></span>${g.title}</div>
+      </div>
+      <div class="ov-items"></div>
+    `;
+    const items = box.querySelector('.ov-items');
+    g.ids.forEach(id => {
+      const s = SKILLS[id];
+      const chip = document.createElement('button');
+      chip.className = `ov-chip ${state.selected === id ? 'selected' : ''} ${matchesQuery(id) ? '' : 'dim'}`;
+      chip.textContent = s.title;
+      chip.title = id;
+      chip.addEventListener('click', () => {
+        state.selected = id;
+        render();
+      });
+      items.appendChild(chip);
+    });
+    grid.appendChild(box);
+  });
+  canvasCard.appendChild(grid);
+}
+
+function renderDetail(id) {
+  const s = SKILLS[id];
+  if (!s) return;
+  const acc = ACCENT_HEX[s.accent] || ACCENT_HEX.orange;
+
+  // 查找当前视图下的上下游
+  let prevs = [], nexts = [];
+  if (state.view !== 'all') {
+    const edges = VIEWS[state.view].edges || [];
+    prevs = edges.filter(e => e.to === id).map(e => e.from);
+    nexts = edges.filter(e => e.from === id).map(e => e.to);
+  }
+
+  detailPanel.innerHTML = `
+    <div class="detail-kicker" style="background:${acc.soft}; color:${acc.main};">${s.group} · ${s.badge}</div>
+    <h2>${s.title}</h2>
+    <div class="detail-id">${id}</div>
+    <p class="detail-desc">${s.desc}</p>
+
+    <div class="detail-group">
+      <h3>核心脚本与检查</h3>
+      <div class="pill-list">${(s.scripts || []).map(x => `<span class="pill">${x}</span>`).join('')}</div>
+    </div>
+
+    <div class="detail-group">
+      <h3>主要产出</h3>
+      <div class="pill-list">${(s.outputs || []).map(x => `<span class="pill">${x}</span>`).join('')}</div>
+    </div>
+
+    ${prevs.length ? `
+      <div class="detail-group">
+        <h3>上游来自</h3>
+        ${prevs.map(pid => `<button class="rel-btn" onclick="selectSkill('${pid}')"><strong>← ${SKILLS[pid].title}</strong><span>${pid}</span></button>`).join('')}
+      </div>
+    ` : ''}
+
+    ${nexts.length ? `
+      <div class="detail-group">
+        <h3>下游流向</h3>
+        ${nexts.map(nid => `<button class="rel-btn" onclick="selectSkill('${nid}')"><strong>→ ${SKILLS[nid].title}</strong><span>${nid}</span></button>`).join('')}
+      </div>
+    ` : ''}
+
+    <div class="detail-path">${s.path}</div>
+  `;
+}
+
+function selectSkill(id) {
+  state.selected = id;
+  render();
+}
+
+document.getElementById('tabs').addEventListener('click', e => {
+  const btn = e.target.closest('.tab');
+  if (!btn) return;
+  state.view = btn.dataset.view;
+  render();
+});
+
+document.getElementById('search').addEventListener('input', e => {
+  state.query = e.target.value;
+  render();
+});
+
+window.addEventListener('resize', () => {
+  if (state.view !== 'all') render();
+});
+
+render();
+</script>
+</body>
+</html>

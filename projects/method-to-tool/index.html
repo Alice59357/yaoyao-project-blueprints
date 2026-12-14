@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>课件变小程序 · 现场工坊（method-to-tool）· 项目蓝图</title>
+<style>
+  /* Anthropic Brand Guidelines Palette */
+  :root {
+    --dark: #141413;
+    --light: #faf9f5;
+    --surface: #ffffff;
+    --subtle: #f2f0e8;
+    --light-gray: #e8e6dc;
+    --border: #dfdcd0;
+    --mid-gray: #b0aea5;
+    --muted: #6b6961;
+
+    --orange: #d97757;
+    --orange-soft: rgba(217, 119, 87, 0.11);
+    --blue: #6a9bcc;
+    --blue-soft: rgba(106, 155, 204, 0.12);
+    --green: #788c5d;
+    --green-soft: rgba(120, 140, 93, 0.12);
+
+    --font-heading: "Poppins", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", Arial, sans-serif;
+    --font-body: "Lora", "Songti SC", "STSong", Georgia, "PingFang SC", serif;
+    --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--light);
+    color: var(--dark);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 40px 32px 64px;
+  }
+
+  .back-hub {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 5px 12px;
+    margin-bottom: 12px;
+    border-radius: 999px;
+    background: var(--subtle);
+    border: 1px solid var(--light-gray);
+    transition: all 0.15s ease;
+  }
+  .back-hub:hover {
+    color: var(--dark);
+    border-color: var(--orange);
+    background: var(--surface);
+  }
+
+  header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--light-gray);
+  }
+  .title-block h1 {
+    font-family: var(--font-heading);
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.4px;
+    color: var(--dark);
+    line-height: 1.2;
+  }
+  .title-block p {
+    font-family: var(--font-body);
+    font-size: 15px;
+    color: var(--muted);
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+
+  .tabs {
+    display: inline-flex;
+    background: var(--subtle);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--light-gray);
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-ui);
+    font-size: 13.5px;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .tab:hover { color: var(--dark); }
+  .tab.active {
+    background: var(--surface);
+    color: var(--dark);
+    box-shadow: 0 1px 3px rgba(20, 20, 19, 0.08);
+  }
+  .tab .count {
+    font-size: 11.5px;
+    color: var(--mid-gray);
+    font-weight: 500;
+  }
+  .tab.active .count { color: var(--orange); }
+
+  .view-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 24px 0 20px;
+  }
+  .view-intro {
+    font-family: var(--font-body);
+    font-size: 14.5px;
+    color: var(--muted);
+  }
+  .view-intro strong { color: var(--dark); font-weight: 600; }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 7px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  .search-wrap {
+    position: relative;
+    width: 240px;
+  }
+  .search-wrap input {
+    width: 100%;
+    padding: 8px 12px 8px 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--dark);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-wrap input:focus { border-color: var(--orange); }
+  .search-wrap svg {
+    position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    width: 14px; height: 14px; color: var(--mid-gray); pointer-events: none;
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 1fr 330px;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 1024px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+
+  .canvas-card {
+    background: var(--subtle);
+    border: 1px solid var(--light-gray);
+    border-radius: 20px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .diagram-wrap {
+    position: relative;
+    width: 100%;
+  }
+  .diagram {
+    position: relative;
+    transform-origin: top left;
+  }
+
+  svg.wires {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .wire {
+    fill: none;
+    stroke: var(--mid-gray);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    transition: stroke 0.18s, stroke-width 0.18s, opacity 0.18s;
+  }
+  .wire-main { stroke: var(--orange); stroke-width: 2.2; }
+  .wire-branch { stroke: #c2bfb4; stroke-dasharray: 5 5; stroke-width: 1.6; }
+  .wire-blue { stroke: var(--blue); stroke-width: 1.8; }
+  .wire-green { stroke: var(--green); stroke-width: 1.8; }
+  .wire.dim { opacity: 0.2; }
+  .wire.active { stroke-width: 2.8; opacity: 1; }
+
+  .node {
+    position: absolute;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 15px;
+    cursor: pointer;
+    transition: border-color 0.16s, transform 0.16s, box-shadow 0.16s, opacity 0.18s;
+    user-select: none;
+  }
+  .node:hover {
+    border-color: var(--mid-gray);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(20, 20, 19, 0.06);
+  }
+  .node.selected {
+    border-color: var(--accent, var(--orange));
+    box-shadow: 0 0 0 3px var(--accent-soft, var(--orange-soft)), 0 8px 22px rgba(20, 20, 19, 0.07);
+    z-index: 5;
+  }
+  .node.dim { opacity: 0.3; }
+
+  .node-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .step-num {
+    font-family: var(--font-heading);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent, var(--orange));
+    background: var(--accent-soft, var(--orange-soft));
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .node-title {
+    font-family: var(--font-heading);
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--dark);
+    line-height: 1.3;
+  }
+  .node-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.45;
+  }
+
+  .node.compact {
+    padding: 10px 13px;
+    border-radius: 11px;
+    background: #fcfbf8;
+  }
+  .node.compact .node-title { font-size: 13px; font-weight: 600; }
+  .node.compact .node-sub { font-size: 11.5px; margin-top: 2px; }
+
+  .port {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--accent, var(--mid-gray));
+    pointer-events: none;
+  }
+  .port-l { left: -5px; top: 50%; transform: translateY(-50%); }
+  .port-r { right: -5px; top: 50%; transform: translateY(-50%); }
+  .port-t { top: -5px; left: 50%; transform: translateX(-50%); }
+  .port-b { bottom: -5px; left: 50%; transform: translateX(-50%); }
+
+  .col-heading {
+    position: absolute;
+    font-family: var(--font-heading);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.2px;
+  }
+
+  .detail-panel {
+    background: var(--surface);
+    border: 1px solid var(--light-gray);
+    border-radius: 20px;
+    padding: 24px;
+    position: sticky;
+    top: 24px;
+  }
+  .detail-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+  .detail-panel h2 {
+    font-family: var(--font-heading);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--dark);
+    line-height: 1.3;
+  }
+  .detail-id {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    margin-bottom: 16px;
+  }
+  .detail-desc {
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.7;
+    color: #363531;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--light-gray);
+  }
+  .detail-group {
+    margin-top: 16px;
+  }
+  .detail-group h3 {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .pill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pill {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    padding: 4px 9px;
+    border-radius: 7px;
+    background: var(--subtle);
+    border: 1px solid var(--light-gray);
+    color: var(--dark);
+  }
+  .rel-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    text-align: left;
+    padding: 8px 11px;
+    margin-bottom: 6px;
+    border-radius: 10px;
+    border: 1px solid var(--light-gray);
+    background: var(--light);
+    color: var(--dark);
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .rel-btn:hover { border-color: var(--orange); }
+  .rel-btn span { color: var(--muted); font-size: 11.5px; }
+
+  .detail-path {
+    margin-top: 16px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--subtle);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    word-break: break-all;
+  }
+
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  @media (max-width: 780px) {
+    .overview-grid { grid-template-columns: 1fr; }
+  }
+  .ov-group {
+    background: var(--surface);
+    border: 1px solid var(--light-gray);
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .ov-group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--light-gray);
+  }
+  .ov-group-title {
+    font-family: var(--font-heading);
+    font-size: 14.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ov-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .ov-chip {
+    padding: 6px 11px;
+    border-radius: 9px;
+    background: var(--light);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--dark);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .ov-chip:hover { border-color: var(--orange); background: var(--surface); }
+  .ov-chip.selected {
+    background: var(--orange-soft);
+    border-color: var(--orange);
+    color: var(--dark);
+    font-weight: 600;
+  }
+  .ov-chip.dim { opacity: 0.25; }
+
+  footer {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 820px) {
+    footer { grid-template-columns: 1fr; }
+  }
+  .foot-card {
+    background: var(--surface);
+    border: 1px solid var(--light-gray);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .foot-card h4 {
+    font-family: var(--font-heading);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--dark);
+  }
+  .foot-card p {
+    font-family: var(--font-body);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .foot-card code {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    background: var(--subtle);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--dark);
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <header>
+    <div class="title-block">
+      <a class="back-hub" href="../../index.html">← 返回项目总览</a>
+      <h1>课件变小程序 · 现场工坊</h1>
+      <p>method-to-tool 五阶段蒸馏流水线、4 步零依赖 9:16 H5 现场工坊与「人生四大系统体检仪」真实产物蓝图（20 个节点）</p>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-view="skill-pipeline">Skill 5 阶段流水线 <span class="count">8</span></button>
+      <button class="tab" data-view="workshop">现场工坊 4 步向导 <span class="count">7</span></button>
+      <button class="tab" data-view="case-study">真实产物案例 <span class="count">6</span></button>
+      <button class="tab" data-view="all">全部总览 <span class="count">20</span></button>
+    </nav>
+  </header>
+
+  <div class="view-bar">
+    <div class="view-intro" id="view-intro"></div>
+    <div style="display:flex; align-items:center; gap:18px; flex-wrap:wrap;">
+      <div class="legend" id="legend"></div>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search" type="text" placeholder="搜索阶段、原型或产物…" />
+      </div>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <div class="canvas-card" id="canvas-card"></div>
+    <aside class="detail-panel" id="detail-panel"></aside>
+  </div>
+
+  <footer>
+    <div class="foot-card">
+      <h4>单一事实源 TOOL_SPEC.yaml</h4>
+      <p>绝不跳过规格裸写页面：先蒸馏 <code>inputs / steps / logic / outputs / boundaries</code> 到 <code>TOOL_SPEC.yaml</code>，再同源派生 9:16 H5 与原生微信小程序 WXML/WXSS。</p>
+    </div>
+    <div class="foot-card">
+      <h4>Demo 优先与断网零门槛</h4>
+      <p>零 <code>npm install</code>、零构建工具、零外部 CDN 阻塞，双击 <code>index.html</code> 断网即可跑通全流程；AI 深度增强仅作为右上角可选抽屉，Key 仅存浏览器 <code>localStorage</code>。</p>
+    </div>
+    <div class="foot-card">
+      <h4>确定性硬门禁校验</h4>
+      <p>所有产物交付前必须运行 <code>check-tool.mjs</code>（自动拦截硬编码密钥、JS 报错与结构缺陷），确认 <code>"ok": true</code>、0 Error 后方可交付学员或现场投影。</p>
+    </div>
+  </footer>
+</div>
+
+<script>
+const NODES = {
+  // === 1. method-to-tool 五阶段流水线 (6) ===
+  'stage-0-intake': {
+    title: '阶段 0 · 读料与偏好收集', group: 'Skill 5 阶段流水线', accent: 'orange', badge: '步骤 0 · 起点',
+    short: '读取课件/逐字稿/SOP 原文，1 轮极简确认',
+    desc: '支持 MD/TXT/PDF/PPTX 文本或直接粘贴原文（无原文绝不编造）；仅用 1 轮极简提问确认工具名、交付形态（默认 H5）及是否开启可选 AI 抽屉，支持「全部默认」跳过。',
+    scripts: ['method-to-tool/SKILL.md'],
+    outputs: ['原料上下文', '可选 PIPELINE_STATE.md'],
+    path: '/Users/chenyao/.agents/skills/method-to-tool/SKILL.md'
+  },
+  'stage-1-screening': {
+    title: '阶段 1 · 双重筛选门', group: 'Skill 5 阶段流水线', accent: 'orange', badge: '步骤 1 · 必经',
+    short: '知识验证 + 5 大原型匹配 + 拆分交互与参考',
+    desc: '先做知识验证（提取判断标准/公式/步骤），再做产品化筛选：将可执行逻辑送入交互流，将背景原理收纳到折叠术语卡，输出 ≤10 行摘要供用户轻确认。',
+    scripts: ['references/archetypes.md'],
+    outputs: ['工具原型定型', '交互核心 vs 参考说明切分'],
+    path: '/Users/chenyao/.agents/skills/method-to-tool/references/archetypes.md'
+  },
+  'stage-2-tool-spec': {
+    title: '阶段 2 · TOOL_SPEC.yaml', group: 'Skill 5 阶段流水线', accent: 'orange', badge: '单一事实源',
+    short: '定义输入/步骤/评分规则/输出与边界契约',
+    desc: '整个方法论工具化的单一事实源：结构化记录 meta、inputs、steps、logic（评分阈值/公式/分支）、outputs、boundaries 与 ai_prompt_contract，保证 H5 与小程序逻辑同源一致。',
+    scripts: ['TOOL_SPEC.yaml 契约'],
+    outputs: ['可审计可复用的 TOOL_SPEC.yaml'],
+    path: '线下12月/method-to-tool-demo/TOOL_SPEC.yaml'
+  },
+  'stage-3-h5-build': {
+    title: '阶段 3 · 零依赖 9:16 H5', group: 'Skill 5 阶段流水线', accent: 'orange', badge: '默认交付',
+    short: '复制 h5-starter 定制本地引擎与一键 Demo',
+    desc: '基于 templates/h5-starter 定制 spec-data.js 与 app.js，实现无构建、无外部依赖的 9:16 手机端 H5 工具；内置 Demo 演示数据与可选国内大模型 Key 抽屉，断网零报错。',
+    scripts: ['templates/h5-starter/index.html', 'app.js', 'spec-data.js'],
+    outputs: ['h5/ 独立离线可运行目录'],
+    path: '/Users/chenyao/.agents/skills/method-to-tool/templates/h5-starter/'
+  },
+  'stage-4-wxapp': {
+    title: '阶段 4 · 微信小程序导出', group: 'Skill 5 阶段流水线', accent: 'blue', badge: '可选同源',
+    short: '从同一 TOOL_SPEC.yaml 派生原生 WXML/WXSS',
+    desc: '仅当用户明确要求「导出微信小程序」时触发：复制 wxapp-starter，将规格映射到 miniprogram/config.js 与页面逻辑，默认 demoMode: true，Key 仅本地 wx.setStorageSync。',
+    scripts: ['templates/wxapp-starter/', 'references/wechat-export-guide.md'],
+    outputs: ['wxapp/ 微信开发者工具工程'],
+    path: '/Users/chenyao/.agents/skills/method-to-tool/templates/wxapp-starter/'
+  },
+  'stage-5-check': {
+    title: '阶段 5 · 确定性校验交付', group: 'Skill 5 阶段流水线', accent: 'green', badge: '硬门禁',
+    short: 'check-tool.mjs 自动扫密钥/语法/离线合规',
+    desc: '交付前必须运行 node scripts/check-tool.mjs（支持 --mode=h5 与 --mode=wxapp），自动拦截硬编码 API Key、脚本错误与结构缺项，修复全部 Error 直到返回 "ok": true。',
+    scripts: ['scripts/check-tool.mjs --mode=h5', 'scripts/check-tool.mjs --mode=wxapp'],
+    outputs: ['{"ok": true} 校验报告', '交付使用清单'],
+    path: '/Users/chenyao/.agents/skills/method-to-tool/scripts/check-tool.mjs'
+  },
+
+  // === 2. 技能规范与原型参考 (2) ===
+  'ref-archetypes': {
+    title: '5 大工具原型库', group: '技能规范与参考', accent: 'blue', badge: '原型矩阵',
+    short: 'diagnostic / calculator / decision-tree / checklist / generator',
+    desc: '覆盖 95% 方法论产品化场景的 5 种主原型：诊断测评、公式计算器、路径决策树、交互自检清单与框架生成器，指导单界面聚焦、杜绝泛泛聊天壳。',
+    scripts: ['references/archetypes.md'],
+    outputs: ['原型选择标准与交互骨架'],
+    path: '/Users/chenyao/.agents/skills/method-to-tool/references/archetypes.md'
+  },
+  'ref-design-ai': {
+    title: '设计规范与 AI 指南', group: '技能规范与参考', accent: 'blue', badge: '视觉 + API',
+    short: 'Anthropic 编辑风 9:16 规范 + 2 分钟配国内 Key',
+    desc: 'design-system.md 定义暖象牙纸、触控 ≥44px、拒绝 AI 蓝紫霓虹风；ai-api-guide.md 指导学员 2 分钟获取 DeepSeek / 智谱 GLM / 通义千问 / 豆包等 OpenAI 兼容接口密钥。',
+    scripts: ['references/design-system.md', 'references/ai-api-guide.md'],
+    outputs: ['移动端极简视觉规范', '学员 API 配置指引'],
+    path: '/Users/chenyao/.agents/skills/method-to-tool/references/design-system.md'
+  },
+
+  // === 3. 现场工坊 4 步向导 (7) ===
+  'ws-step1-ingest': {
+    title: 'STEP 01 · 放入资料', group: '现场工坊 4 步向导', accent: 'orange', badge: 'Meta-App 入口',
+    short: '极简空白画布，粘贴原文或拖入 .md/.txt',
+    desc: '单文件现场演示工坊（method-to-tool-demo/index.html）第一步：保持克制留白，支持粘贴任意课件/方法论或拖拽文件，点击「下一步 · 蒸馏解析 →」校验非空并进入解析。',
+    scripts: ['method-to-tool-demo/index.html'],
+    outputs: ['标准化输入文本与字符统计'],
+    path: '线下12月/method-to-tool-demo/index.html'
+  },
+  'ws-step2-distill': {
+    title: 'STEP 02 · 确认形态', group: '现场工坊 4 步向导', accent: 'orange', badge: '蒸馏选型',
+    short: '查看蒸馏摘要，自由切换 5 大原型与修改标题',
+    desc: '展示拆分后的「交互核心」与「背景收纳」，自动推荐最佳原型；学员可现场点击切换诊断/计算器/决策树/清单/框架生成 5 种原型，并直接编辑子小程序标题与副标题。',
+    scripts: ['关键词原型匹配器', 'Markdown 结构解析器'],
+    outputs: ['已确认的子工具结构规格'],
+    path: '线下12月/method-to-tool-demo/index.html'
+  },
+  'ws-step3-preview': {
+    title: 'STEP 03 · 实时预览与导出', group: '现场工坊 4 步向导', accent: 'orange', badge: '即点即用',
+    short: '9:16 真交互预览 + TOOL_SPEC + 独立 HTML 下载',
+    desc: '在手机框内直接点击体验刚刚蒸馏出的真实子小程序（完整支持 5 种原型），并可在同一屏切换查看/复制动态 TOOL_SPEC.yaml，或一键下载零依赖独立单文件 .html。',
+    scripts: ['5 原型实时渲染引擎', '单文件 HTML 打包导出'],
+    outputs: ['可交互子小程序', '独立离线 .html 文件'],
+    path: '线下12月/method-to-tool-demo/README.md'
+  },
+  'ws-step4-handoff': {
+    title: 'STEP 04 · 交接 Antigravity', group: '现场工坊 4 步向导', accent: 'green', badge: '工程升级',
+    short: '勾选多页/小程序/云端目标，生成交接提示词',
+    desc: '勾选下一阶段工程目标（扩展多页完整应用 / 导出原生微信小程序 WXML / 接入后端云服务），一键复制交接提示词或下载 antigravity-handoff.md，无缝移交深度构建。',
+    scripts: ['交接提示词生成器'],
+    outputs: ['antigravity-handoff.md'],
+    path: '线下12月/method-to-tool-demo/TOOL_SPEC.yaml'
+  },
+  'ws-demo-engine': {
+    title: '零配置 Demo 引擎', group: '现场工坊 4 步向导', accent: 'blue', badge: '断网可用',
+    short: '内置 3 套真实课件样本 + 任意文本确定性解析',
+    desc: '支持「三天线下课 · AI 驾驭段位」「OpenClaw 灵魂三件套」「杀死你的 SaaS 回本计算器」3 套领域引擎，以及任意粘贴文本的本地确定性蒸馏，断网零报错跑通全流程。',
+    scripts: ['ai-tier (diagnostic)', 'openclaw-soul (generator)', 'kill-saas (calculator)'],
+    outputs: ['断网即用的完整演示体验'],
+    path: '线下12月/method-to-tool-demo/TOOL_SPEC.yaml'
+  },
+  'ws-ai-drawer': {
+    title: '可选 AI 引擎抽屉', group: '现场工坊 4 步向导', accent: 'blue', badge: 'Honest Error',
+    short: 'DeepSeek / GLM / 通义 / 豆包，Key 仅存本地',
+    desc: '右上角「AI 引擎」唤起底部抽屉，支持调用 OpenAI 兼容 /chat/completions 输出严格结构化 JSON；报错时通过 Honest Error UI 原样展示 HTTP 状态与详情，并支持一键切回 Demo。',
+    scripts: ['localStorage API Key 管理', 'Honest Error UI'],
+    outputs: ['Live AI 结构化子工具规格'],
+    path: '线下12月/method-to-tool-demo/DESIGN.md'
+  },
+  'ws-design-system': {
+    title: '编辑风 9:16 视觉规范', group: '现场工坊 4 步向导', accent: 'blue', badge: 'DESIGN.md',
+    short: '暖象牙纸 #faf9f5 + 暖珊瑚 #cc785c + 430px 画布',
+    desc: '遵循 Anthropic Editorial Warm Minimalism：430px 手机画布配吸顶 4 段进度条与吸底拇指操作栏，Serif/Sans/Mono 三声部字体与 1px 细线层级，内联 SVG Data-URI 图标零 404。',
+    scripts: ['method-to-tool-demo/DESIGN.md'],
+    outputs: ['统一温润极简移动端交互体验'],
+    path: '线下12月/method-to-tool-demo/DESIGN.md'
+  },
+
+  // === 4. 真实产物案例：人生四大系统体检仪 (4) ===
+  'case-source-transcript': {
+    title: '万紫千帆闭门会讲稿', group: '真实产物：人生四大系统体检仪', accent: 'orange', badge: '真实原料',
+    short: '2026-05-08 开营分享：幸福/成功/强大/自由',
+    desc: '取自《万紫千帆三亚闭门会开营分享与系统认知概述》真实讲稿：提炼家庭人际（幸福）、事业财富（成功）、身心能量（强大）、个人成长（自由）四大系统及其运行规则。',
+    scripts: ['三亚闭门会开营逐字稿.md'],
+    outputs: ['四大系统核心诊断框架'],
+    path: '线下12月/人生四大系统体检仪/PIPELINE_STATE.md'
+  },
+  'case-spec-12q': {
+    title: '12 题四维量表规格', group: '真实产物：人生四大系统体检仪', accent: 'orange', badge: 'diagnostic',
+    short: '4 维 × 3 题李克特量表 + 选填个人真目标',
+    desc: '基于讲稿编写的 TOOL_SPEC.yaml（slug: four-life-systems-diagnostic）：12 道 1-5 分量表题分 4 步填写，附带选填「未来 1-3 年真目标」检验，并收纳对内/对外三步等参考原理。',
+    scripts: ['人生四大系统体检仪/TOOL_SPEC.yaml'],
+    outputs: ['12 题四维评分与分型契约'],
+    path: '线下12月/人生四大系统体检仪/TOOL_SPEC.yaml'
+  },
+  'case-pipeline-state': {
+    title: '断点续跑状态留痕', group: '真实产物：人生四大系统体检仪', accent: 'blue', badge: 'completed',
+    short: '记录 Stage 0→5 执行进度，防覆盖手改产物',
+    desc: 'PIPELINE_STATE.md 完整记录了从读料、原型定型、规格编写、H5 生成到 check-tool.mjs 验收的全链路状态（Stage 4 微信小程序未请求跳过），支持随时续跑导出小程序。',
+    scripts: ['人生四大系统体检仪/PIPELINE_STATE.md'],
+    outputs: ['可追溯阶段日志'],
+    path: '线下12月/人生四大系统体检仪/PIPELINE_STATE.md'
+  },
+  'case-scoring-engine': {
+    title: '四维分型与短板引擎', group: '真实产物：人生四大系统体检仪', accent: 'green', badge: '本地确定性',
+    short: '百分制指数 + 4 种分型 + 梦想 vs 妄想校验',
+    desc: '总分 60 换算百分制「系统支撑指数」，结合单维 ≤8 分卡点阈值匹配顺势托举/局部失衡/内耗拉扯/待重塑启航 4 种分型，精准输出最低短板的 4 条原文重塑动作与目标校验。',
+    scripts: ['h5/app.js', 'h5/spec-data.js'],
+    outputs: ['四维对比条 + 短板处方 + 梦想校验'],
+    path: '线下12月/人生四大系统体检仪/h5/app.js'
+  },
+  'case-h5-bundle': {
+    title: '9:16 独立 H5 交付包', group: '真实产物：人生四大系统体检仪', accent: 'green', badge: '0 Errors',
+    short: '4 文件零依赖目录，通过 check-tool.mjs 验收',
+    desc: '最终交付目录 h5/ 含 index.html、styles.css、spec-data.js、app.js，支持一键填入演示样例、离线出报告与可选 AI 教练深度点评，已实测通过 check-tool.mjs（0 errors, 0 warnings）。',
+    scripts: ['h5/index.html', 'h5/styles.css', 'h5/spec-data.js', 'h5/app.js'],
+    outputs: ['可现场扫码/双击打开的 9:16 体检仪'],
+    path: '线下12月/人生四大系统体检仪/h5/index.html'
+  }
+};
+
+const ACCENT_HEX = {
+  orange: { main: '#d97757', soft: 'rgba(217, 119, 87, 0.12)' },
+  blue:   { main: '#6a9bcc', soft: 'rgba(106, 155, 204, 0.14)' },
+  green:  { main: '#788c5d', soft: 'rgba(120, 140, 93, 0.14)' },
+};
+
+const VIEWS = {
+  'skill-pipeline': {
+    intro: '<strong>method-to-tool 五阶段流水线</strong> — 中间为标准 H5 生产主线（阶段 0→1→2→3→5），上方挂接原型与设计参考，下方挂接可选微信小程序同源导出分支。',
+    legend: [
+      { color: '#d97757', label: '主线必经阶段 (0-3)' },
+      { color: '#6a9bcc', label: '参考规范与可选小程序分支' },
+      { color: '#788c5d', label: '确定性校验硬门禁' },
+    ],
+    width: 1030, height: 420,
+    nodes: [
+      { id: 'stage-0-intake',    x: 16,  y: 152, w: 170, ports: ['r'] },
+      { id: 'stage-1-screening', x: 222, y: 152, w: 174, ports: ['l', 'r', 't'] },
+      { id: 'stage-2-tool-spec', x: 432, y: 152, w: 174, ports: ['l', 'r', 'b'] },
+      { id: 'stage-3-h5-build',  x: 642, y: 152, w: 174, ports: ['l', 'r', 't'] },
+      { id: 'stage-5-check',     x: 850, y: 152, w: 164, ports: ['l', 'b'] },
+
+      { id: 'ref-archetypes',    x: 222, y: 16,  w: 174, compact: true, ports: ['b'] },
+      { id: 'ref-design-ai',     x: 642, y: 16,  w: 174, compact: true, ports: ['b'] },
+      { id: 'stage-4-wxapp',     x: 642, y: 300, w: 174, compact: true, ports: ['l', 'r'] },
+    ],
+    edges: [
+      { from: 'stage-0-intake',    to: 'stage-1-screening', type: 'main' },
+      { from: 'stage-1-screening', to: 'stage-2-tool-spec', type: 'main' },
+      { from: 'stage-2-tool-spec', to: 'stage-3-h5-build',  type: 'main' },
+      { from: 'stage-3-h5-build',  to: 'stage-5-check',     type: 'main' },
+
+      { from: 'ref-archetypes',    to: 'stage-1-screening', type: 'branch', fp: 'b', tp: 't' },
+      { from: 'ref-design-ai',     to: 'stage-3-h5-build',  type: 'branch', fp: 'b', tp: 't' },
+      { from: 'stage-2-tool-spec', to: 'stage-4-wxapp',     type: 'blue',   fp: 'b', tp: 'l' },
+      { from: 'stage-4-wxapp',     to: 'stage-5-check',     type: 'green',  fp: 'r', tp: 'b' },
+    ]
+  },
+
+  workshop: {
+    intro: '<strong>现场工坊 4 步分步向导（Meta Mini-App）</strong> — 线下课断网即用的单文件 H5 工坊，现场把任意课件实时蒸馏为可交互 9:16 子小程序并交接 Antigravity。',
+    legend: [
+      { color: '#d97757', label: 'STEP 01-03 现场蒸馏主线' },
+      { color: '#6a9bcc', label: 'Demo 引擎、AI 抽屉与设计规范' },
+      { color: '#788c5d', label: 'STEP 04 工程交接出口' },
+    ],
+    width: 940, height: 415,
+    nodes: [
+      { id: 'ws-step1-ingest',  x: 16,  y: 150, w: 186, ports: ['r'] },
+      { id: 'ws-step2-distill', x: 244, y: 150, w: 192, ports: ['l', 'r', 't'] },
+      { id: 'ws-step3-preview', x: 478, y: 150, w: 198, ports: ['l', 'r', 't', 'b'] },
+      { id: 'ws-step4-handoff', x: 718, y: 150, w: 202, ports: ['l'] },
+
+      { id: 'ws-demo-engine',   x: 244, y: 16,  w: 192, compact: true, ports: ['b'] },
+      { id: 'ws-ai-drawer',     x: 478, y: 16,  w: 198, compact: true, ports: ['l', 'b'] },
+      { id: 'ws-design-system', x: 478, y: 298, w: 198, compact: true, ports: ['t'] },
+    ],
+    edges: [
+      { from: 'ws-step1-ingest',  to: 'ws-step2-distill', type: 'main' },
+      { from: 'ws-step2-distill', to: 'ws-step3-preview', type: 'main' },
+      { from: 'ws-step3-preview', to: 'ws-step4-handoff', type: 'green' },
+
+      { from: 'ws-demo-engine',   to: 'ws-step2-distill', type: 'blue',   fp: 'b', tp: 't' },
+      { from: 'ws-ai-drawer',     to: 'ws-step2-distill', type: 'branch', fp: 'l', tp: 't' },
+      { from: 'ws-ai-drawer',     to: 'ws-step3-preview', type: 'branch', fp: 'b', tp: 't' },
+      { from: 'ws-design-system', to: 'ws-step3-preview', type: 'branch', fp: 't', tp: 'b' },
+    ]
+  },
+
+  'case-study': {
+    intro: '<strong>真实产物案例：人生四大系统体检仪</strong> — 从万紫千帆闭门会讲稿出发，按 method-to-tool 流水线生成的完整 9:16 诊断测评 H5（0 Errors 通过校验）。',
+    legend: [
+      { color: '#d97757', label: '真实讲稿与 TOOL_SPEC' },
+      { color: '#6a9bcc', label: '断点续跑日志' },
+      { color: '#788c5d', label: '本地引擎、H5 交付包与验收' },
+    ],
+    width: 940, height: 390,
+    nodes: [
+      { id: 'case-source-transcript', x: 16,  y: 136, w: 192, ports: ['r'] },
+      { id: 'case-spec-12q',          x: 254, y: 136, w: 196, ports: ['l', 'r', 'b'] },
+      { id: 'case-pipeline-state',    x: 254, y: 280, w: 196, compact: true, ports: ['t'] },
+      { id: 'case-scoring-engine',    x: 498, y: 50,  w: 200, ports: ['l', 'r'] },
+      { id: 'case-h5-bundle',         x: 498, y: 214, w: 200, ports: ['l', 'r'] },
+      { id: 'stage-5-check',          x: 744, y: 136, w: 178, ports: ['l'] },
+    ],
+    edges: [
+      { from: 'case-source-transcript', to: 'case-spec-12q',       type: 'main' },
+      { from: 'case-pipeline-state',    to: 'case-spec-12q',       type: 'branch', fp: 't', tp: 'b' },
+      { from: 'case-spec-12q',          to: 'case-scoring-engine', type: 'main' },
+      { from: 'case-spec-12q',          to: 'case-h5-bundle',      type: 'blue' },
+      { from: 'case-scoring-engine',    to: 'stage-5-check',       type: 'green' },
+      { from: 'case-h5-bundle',         to: 'stage-5-check',       type: 'green' },
+    ]
+  }
+};
+
+const OVERVIEW_GROUPS = [
+  {
+    title: 'method-to-tool 五阶段流水线 (6)', color: '#d97757',
+    ids: ['stage-0-intake','stage-1-screening','stage-2-tool-spec','stage-3-h5-build','stage-4-wxapp','stage-5-check']
+  },
+  {
+    title: '技能原型与设计参考 (2)', color: '#6a9bcc',
+    ids: ['ref-archetypes','ref-design-ai']
+  },
+  {
+    title: '现场工坊 4 步向导与引擎 (7)', color: '#d97757',
+    ids: ['ws-step1-ingest','ws-step2-distill','ws-step3-preview','ws-step4-handoff','ws-demo-engine','ws-ai-drawer','ws-design-system']
+  },
+  {
+    title: '真实产物：人生四大系统体检仪 (5)', color: '#788c5d',
+    ids: ['case-source-transcript','case-spec-12q','case-pipeline-state','case-scoring-engine','case-h5-bundle']
+  }
+];
+
+let state = {
+  view: 'skill-pipeline',
+  selected: 'stage-0-intake',
+  query: ''
+};
+
+const canvasCard = document.getElementById('canvas-card');
+const detailPanel = document.getElementById('detail-panel');
+const viewIntro = document.getElementById('view-intro');
+const legendEl = document.getElementById('legend');
+
+function render() {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === state.view));
+
+  if (state.view === 'all') {
+    viewIntro.innerHTML = '<strong>全项目 20 个核心节点总览</strong> — 覆盖 method-to-tool 技能流水线、现场 4 步向导工坊与「人生四大系统体检仪」真实交付案例。';
+    legendEl.innerHTML = '';
+    renderOverview();
+  } else {
+    const cfg = VIEWS[state.view];
+    viewIntro.innerHTML = cfg.intro;
+    legendEl.innerHTML = cfg.legend.map(l => `<span class="legend-item"><span class="dot" style="background:${l.color}"></span>${l.label}</span>`).join('');
+    if (!cfg.nodes.some(n => n.id === state.selected)) {
+      state.selected = cfg.nodes[0].id;
+    }
+    renderDiagram(cfg);
+  }
+  renderDetail(state.selected);
+}
+
+function matchesQuery(id) {
+  const q = state.query.trim().toLowerCase();
+  if (!q) return true;
+  const s = NODES[id];
+  return `${id} ${s.title} ${s.short} ${s.desc} ${(s.scripts||[]).join(' ')} ${(s.outputs||[]).join(' ')}`.toLowerCase().includes(q);
+}
+
+function renderDiagram(cfg) {
+  canvasCard.innerHTML = '';
+  const wrap = document.createElement('div');
+  wrap.className = 'diagram-wrap';
+
+  const diagram = document.createElement('div');
+  diagram.className = 'diagram';
+  diagram.style.width = cfg.width + 'px';
+  diagram.style.height = cfg.height + 'px';
+
+  (cfg.headings || []).forEach(h => {
+    const el = document.createElement('div');
+    el.className = 'col-heading';
+    el.style.left = h.x + 'px';
+    el.style.top = h.y + 'px';
+    el.textContent = h.text;
+    diagram.appendChild(el);
+  });
+
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'wires');
+  diagram.appendChild(svg);
+
+  const nodeEls = {};
+  cfg.nodes.forEach(n => {
+    const s = NODES[n.id];
+    const acc = ACCENT_HEX[s.accent] || ACCENT_HEX.orange;
+    const el = document.createElement('div');
+    el.className = `node ${n.compact ? 'compact' : ''} ${state.selected === n.id ? 'selected' : ''}`;
+    if (!matchesQuery(n.id)) el.classList.add('dim');
+    el.style.left = n.x + 'px';
+    el.style.top = n.y + 'px';
+    el.style.width = n.w + 'px';
+    el.style.setProperty('--accent', acc.main);
+    el.style.setProperty('--accent-soft', acc.soft);
+
+    const portsHtml = (n.ports || []).map(p => `<span class="port port-${p}"></span>`).join('');
+    el.innerHTML = `
+      ${portsHtml}
+      <div class="node-top">
+        <span class="step-num">${s.badge}</span>
+      </div>
+      <div class="node-title">${s.title}</div>
+      <div class="node-sub">${s.short}</div>
+    `;
+    el.addEventListener('click', () => {
+      state.selected = n.id;
+      render();
+    });
+    diagram.appendChild(el);
+    nodeEls[n.id] = { cfg: n, el };
+  });
+
+  wrap.appendChild(diagram);
+  canvasCard.appendChild(wrap);
+
+  const availW = canvasCard.clientWidth - 48;
+  const scale = Math.min(1, availW / cfg.width);
+  diagram.style.transform = `scale(${scale})`;
+  wrap.style.height = Math.ceil(cfg.height * scale) + 'px';
+
+  requestAnimationFrame(() => {
+    const ns = 'http://www.w3.org/2000/svg';
+    cfg.edges.forEach(e => {
+      const a = nodeEls[e.from], b = nodeEls[e.to];
+      if (!a || !b) return;
+      const p1 = getAnchor(a, e.fp || 'r');
+      const p2 = getAnchor(b, e.tp || 'l');
+      const path = document.createElementNS(ns, 'path');
+
+      let d;
+      const fp = e.fp || 'r', tp = e.tp || 'l';
+      if ((fp === 'r' && tp === 'l') || (fp === 'l' && tp === 'r')) {
+        const dx = Math.abs(p2.x - p1.x) * 0.48;
+        const dir1 = fp === 'r' ? 1 : -1;
+        const dir2 = tp === 'l' ? -1 : 1;
+        d = `M ${p1.x} ${p1.y} C ${p1.x + dx * dir1} ${p1.y}, ${p2.x + dx * dir2} ${p2.y}, ${p2.x} ${p2.y}`;
+      } else if ((fp === 'b' && tp === 't') || (fp === 't' && tp === 'b')) {
+        const dy = Math.abs(p2.y - p1.y) * 0.48;
+        const dir1 = fp === 'b' ? 1 : -1;
+        const dir2 = tp === 't' ? -1 : 1;
+        d = `M ${p1.x} ${p1.y} C ${p1.x} ${p1.y + dy * dir1}, ${p2.x} ${p2.y + dy * dir2}, ${p2.x} ${p2.y}`;
+      } else {
+        const cx = fp === 'r' ? p2.x : p1.x;
+        const cy = fp === 'r' ? p1.y : p2.y;
+        d = `M ${p1.x} ${p1.y} Q ${cx} ${cy}, ${p2.x} ${p2.y}`;
+      }
+
+      const isRel = state.selected === e.from || state.selected === e.to;
+      path.setAttribute('d', d);
+      path.setAttribute('class', `wire wire-${e.type} ${isRel ? 'active' : ''}`);
+      svg.appendChild(path);
+    });
+  });
+}
+
+function getAnchor(item, side) {
+  const x = item.cfg.x, y = item.cfg.y;
+  const w = item.el.offsetWidth, h = item.el.offsetHeight;
+  if (side === 'l') return { x, y: y + h / 2 };
+  if (side === 'r') return { x: x + w, y: y + h / 2 };
+  if (side === 't') return { x: x + w / 2, y };
+  if (side === 'b') return { x: x + w / 2, y: y + h };
+  return { x: x + w / 2, y: y + h / 2 };
+}
+
+function renderOverview() {
+  canvasCard.innerHTML = '';
+  const grid = document.createElement('div');
+  grid.className = 'overview-grid';
+
+  OVERVIEW_GROUPS.forEach(g => {
+    const box = document.createElement('div');
+    box.className = 'ov-group';
+    box.innerHTML = `
+      <div class="ov-group-head">
+        <div class="ov-group-title"><span class="dot" style="background:${g.color}"></span>${g.title}</div>
+      </div>
+      <div class="ov-items"></div>
+    `;
+    const items = box.querySelector('.ov-items');
+    g.ids.forEach(id => {
+      const s = NODES[id];
+      const chip = document.createElement('button');
+      chip.className = `ov-chip ${state.selected === id ? 'selected' : ''} ${matchesQuery(id) ? '' : 'dim'}`;
+      chip.textContent = s.title;
+      chip.title = id;
+      chip.addEventListener('click', () => {
+        state.selected = id;
+        render();
+      });
+      items.appendChild(chip);
+    });
+    grid.appendChild(box);
+  });
+  canvasCard.appendChild(grid);
+}
+
+function renderDetail(id) {
+  const s = NODES[id];
+  if (!s) return;
+  const acc = ACCENT_HEX[s.accent] || ACCENT_HEX.orange;
+
+  let prevs = [], nexts = [];
+  if (state.view !== 'all') {
+    const edges = VIEWS[state.view].edges || [];
+    prevs = [...new Set(edges.filter(e => e.to === id).map(e => e.from))];
+    nexts = [...new Set(edges.filter(e => e.from === id).map(e => e.to))];
+  }
+
+  detailPanel.innerHTML = `
+    <div class="detail-kicker" style="background:${acc.soft}; color:${acc.main};">${s.group} · ${s.badge}</div>
+    <h2>${s.title}</h2>
+    <div class="detail-id">${id}</div>
+    <p class="detail-desc">${s.desc}</p>
+
+    <div class="detail-group">
+      <h3>核心文件与规范</h3>
+      <div class="pill-list">${(s.scripts || []).map(x => `<span class="pill">${x}</span>`).join('')}</div>
+    </div>
+
+    <div class="detail-group">
+      <h3>主要产出</h3>
+      <div class="pill-list">${(s.outputs || []).map(x => `<span class="pill">${x}</span>`).join('')}</div>
+    </div>
+
+    ${prevs.length ? `
+      <div class="detail-group">
+        <h3>上游来自</h3>
+        ${prevs.map(pid => `<button class="rel-btn" onclick="selectNode('${pid}')"><strong>← ${NODES[pid].title}</strong><span>${pid}</span></button>`).join('')}
+      </div>
+    ` : ''}
+
+    ${nexts.length ? `
+      <div class="detail-group">
+        <h3>下游流向</h3>
+        ${nexts.map(nid => `<button class="rel-btn" onclick="selectNode('${nid}')"><strong>→ ${NODES[nid].title}</strong><span>${nid}</span></button>`).join('')}
+      </div>
+    ` : ''}
+
+    <div class="detail-path">${s.path}</div>
+  `;
+}
+
+function selectNode(id) {
+  state.selected = id;
+  render();
+}
+
+document.getElementById('tabs').addEventListener('click', e => {
+  const btn = e.target.closest('.tab');
+  if (!btn) return;
+  state.view = btn.dataset.view;
+  render();
+});
+
+document.getElementById('search').addEventListener('input', e => {
+  state.query = e.target.value;
+  render();
+});
+
+window.addEventListener('resize', () => {
+  if (state.view !== 'all') render();
+});
+
+render();
+</script>
+</body>
+</html>
